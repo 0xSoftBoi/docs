@@ -1,16 +1,9 @@
-# Mintlify Starter Kit
+# Suwappu Docs
 
-Use the starter kit to get your docs deployed and ready to customize.
+Technical documentation for Suwappu — the cross-chain DEX bot across 14 chains
+(Telegram, WhatsApp, Discord, web, API). Built on [Mintlify](https://mintlify.com).
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
-
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
-
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+See [`tokenomics.mdx`](./tokenomics.mdx) for the SUWP Seasons emission schedule.
 
 ## Development
 

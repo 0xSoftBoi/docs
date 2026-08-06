@@ -18,7 +18,26 @@
             "pages": [
               "index",
               "quickstart",
-              "development"
+              "guides/choose-an-interface"
+            ]
+          },
+          {
+            "group": "Build with Suwappu",
+            "pages": [
+              "guides/mcp",
+              "guides/typescript-sdk",
+              "guides/python-sdk",
+              "guides/a2a",
+              "guides/rest-and-custody"
+            ]
+          },
+          {
+            "group": "Markets and strategies",
+            "pages": [
+              "guides/prediction-markets",
+              "guides/perps-trading",
+              "guides/lending-markets",
+              "guides/building-a-trading-bot"
             ]
           },
           {
@@ -28,27 +47,39 @@
             ]
           },
           {
-            "group": "Customization",
+            "group": "Contributing",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "development"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Examples",
+        "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "examples"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Agent frameworks",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "examples/langchain",
+              "examples/crewai",
+              "examples/mcp-advisor",
+              "examples/natural-language-cli"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Strategy patterns",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "examples/flywheel",
+              "examples/prediction-bot",
+              "examples/portfolio-rebalancer",
+              "examples/arb-scanner",
+              "examples/dca-bot"
             ]
           }
         ]
@@ -57,18 +88,9 @@
         "tab": "API reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Agent API",
             "pages": [
               "api-reference/introduction"
-            ]
-          },
-          {
-            "group": "Endpoint examples",
-            "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
             ]
           }
         ]
@@ -77,19 +99,14 @@
     "global": {
       "anchors": [
         {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
+          "anchor": "Core source",
+          "href": "https://github.com/0xSoftBoi/suwappubot",
+          "icon": "github"
         },
         {
-          "anchor": "Community",
-          "href": "https://mintlify.com/community",
-          "icon": "slack"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
+          "anchor": "Live OpenAPI",
+          "href": "https://api.suwappu.bot/v1/agent/openapi",
+          "icon": "brackets-curly"
         }
       ]
     }
@@ -115,7 +132,7 @@
     "socials": {
       "x": "https://x.com/suwappu",
       "github": "https://github.com/0xSoftBoi/suwappubot",
-      "telegram": "https://t.me/suwappu"
+      "telegram": "https://t.me/SuwappuBot"
     }
   }
 }

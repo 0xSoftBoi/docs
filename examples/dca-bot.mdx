@@ -1,0 +1,51 @@
+---
+title: "DCA scheduler"
+description: "Build recurring swap plans with explicit timezones, overlap protection, previews, and managed-execution gates"
+---
+
+The [Suwappu DCA Bot](https://github.com/0xSoftBoi/suwappu-dca-bot) combines cron scheduling with Suwappu's quote → simulation → managed-execution lifecycle.
+
+## Preview is the scheduler default
+
+~~~bash
+bun src/index.ts start
+~~~
+
+Scheduled triggers request and record quotes but do not submit transactions.
+
+A plan keeps strategy state separate from execution credentials:
+
+~~~json
+{
+  "id": "daily-eth",
+  "name": "Daily ETH",
+  "fromToken": "USDC",
+  "toToken": "ETH",
+  "amount": 50,
+  "chain": "base",
+  "schedule": "0 9 * * *",
+  "timezone": "America/New_York"
+}
+~~~
+
+`amount` means **source-token units**. A common dollar-cost-averaging plan uses a dollar stablecoin as its source token, but the scheduler does not silently reinterpret units as USD.
+
+## Scheduling rules worth copying
+
+- use unique plan IDs;
+- use an explicit IANA timezone when wall-clock intent matters;
+- reject unsafe/accidental high-frequency schedules in the example layer;
+- skip an overlapping run when the same plan is still executing;
+- record preview, submitted, and failed outcomes separately.
+
+## Managed mode
+
+Live runs require `--execute`, `SUWAPPU_ALLOW_MANAGED_EXECUTION=1`, and a wallet address. Each trigger gets a fresh wallet-bound quote, simulates it, fails closed unless `success: true`, then submits through managed execution.
+
+~~~bash
+export SUWAPPU_WALLET_ADDRESS=0x...
+export SUWAPPU_ALLOW_MANAGED_EXECUTION=1
+bun src/index.ts start --execute
+~~~
+
+Use managed swap status/history when a submission is accepted but its transaction hash is not available yet; “hash pending” is not permission to submit the plan again.

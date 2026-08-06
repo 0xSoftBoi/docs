@@ -1,0 +1,90 @@
+---
+title: "Python SDK"
+description: "Use Suwappu's async Python SDK from source with explicit custody semantics"
+---
+
+The Python SDK source is currently `0.3.0` and is **not published to PyPI**. Do not assume `pip install suwappu` is available.
+
+## Install current source
+
+For development:
+
+~~~bash
+pip install "suwappu @ git+https://github.com/0xSoftBoi/suwappubot.git@main#subdirectory=packages/sdk-python"
+~~~
+
+For production, replace `@main` with a commit SHA you tested.
+
+## Read-only start
+
+~~~python
+import asyncio
+from suwappu import create_client
+
+
+async def main():
+    async with create_client() as client:
+        print(await client.list_chains())
+        print(await client.get_prices("ETH,USDC"))
+        quote = await client.get_quote("USDC", "ETH", 100.0, "base")
+        print(quote.amount_out)
+
+
+asyncio.run(main())
+~~~
+
+`create_client()` reads `SUWAPPU_API_KEY` when `api_key` is omitted.
+
+## Self-custody: prepare only
+
+~~~python
+quote = await client.get_quote(
+    "USDC",
+    "ETH",
+    100.0,
+    "base",
+    wallet_address="0xYourWallet",
+)
+
+simulation = await client.simulate_swap(
+    quote_id=quote.quote_id,
+    wallet_address="0xYourWallet",
+)
+if not simulation.success:
+    raise RuntimeError(simulation.reason)
+
+prepared = await client.prepare_swap(
+    quote_id=quote.quote_id,
+    wallet_address="0xYourWallet",
+)
+~~~
+
+`prepare_swap()` returns unsigned transaction data and never signs or broadcasts it.
+
+Cross-chain wallet-bound quotes use `from_chain`, `to_chain`, and `wallet_address`.
+
+## Managed wallet: explicit execution
+
+~~~python
+wallets = await client.agent.list_wallets()
+if not wallets:
+    raise RuntimeError("Create a managed wallet first")
+wallet = wallets[0]
+
+quote = await client.get_quote(
+    "USDC", "ETH", 100.0, "base", wallet_address=wallet.address
+)
+simulation = await client.simulate_swap(
+    quote_id=quote.quote_id, wallet_address=wallet.address
+)
+if not simulation.success:
+    raise RuntimeError(simulation.reason)
+
+result = await client.execute_managed_swap(quote.quote_id)
+~~~
+
+`execute_managed_swap()` is the explicit managed-wallet path. `execute_swap()` remains a backwards-compatible managed alias.
+
+<Card title="Python SDK source" icon="github" href="https://github.com/0xSoftBoi/suwappubot/tree/main/packages/sdk-python">
+  Read the current async client and package documentation.
+</Card>

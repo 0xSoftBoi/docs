@@ -1,0 +1,29 @@
+---
+title: "Lending markets"
+description: "Explore Suwappu lending-market data without creating lending positions"
+---
+
+The current Suwappu lending builder surface represented by the reference clients is read-only:
+
+| Operation | TypeScript SDK | Hosted MCP | Side effect |
+| --- | --- | --- | --- |
+| List markets | `client.lend.markets(chainId)` | `lend_markets` | Read-only |
+| Market detail | `client.lend.market(id)` | `lend_market` | Read-only |
+
+The [Suwappu Lending Market Explorer](https://github.com/0xSoftBoi/suwappu-yield-farmer) repository keeps the historical `yield-farmer` name but does not deposit, withdraw, borrow, repay, or move funds.
+
+## Treat units as part of the schema
+
+The SDK exposes metrics such as supply APY, utilization, and `totalSupply`. Do not label a numeric value as USD TVL unless the API explicitly defines its unit or you perform and document the valuation yourself.
+
+~~~bash
+bun src/cli.ts markets --chain 8453 --sort apy
+bun src/cli.ts markets --chain 8453 --sort utilization
+bun src/cli.ts detail --id <market-id>
+~~~
+
+## A good research architecture
+
+Keep market discovery/ranking independent from any future transaction component. Dashboards, alerts, and research agents usually need only `lend_markets` and `lend_market`; a local MCP allowlist can make that boundary mechanical.
+
+If supply/borrow execution is added later, introduce it as a separate destructive capability instead of changing the semantics of these read methods.

@@ -1,0 +1,43 @@
+---
+title: "Flywheel"
+description: "Compose quotes, lending, predictions, and stateful DeFi strategies with an explicit live boundary"
+---
+
+[Suwappu Flywheel](https://github.com/0xSoftBoi/suwappu-flywheel) is the broad multi-strategy reference. It combines quotes, market data, lending, prediction markets, DCA/grid state, and risk guards without making live execution the default.
+
+## What to learn
+
+| Pattern | Default |
+| --- | --- |
+| Quote-driven DCA and arbitrage scans | Read-only |
+| Lending and prediction discovery | Read-only |
+| Grid/take-profit state | Dry-run/check |
+| Managed-wallet submission | Only with `--execute` |
+| Risk and strategy state | Deterministic local code |
+
+The repo currently targets published `@suwappu/sdk@0.4.x` for stable quote APIs and isolates the newer managed REST contract in a small bridge. That is intentional: source `0.6.x` is ahead of npm today.
+
+## Try the safe path
+
+~~~bash
+git clone https://github.com/0xSoftBoi/suwappu-flywheel.git
+cd suwappu-flywheel
+bun install --frozen-lockfile
+
+export SUWAPPU_API_KEY=suwappu_sk_...
+bun run src/cli.ts run
+~~~
+
+Without `--execute`, the strategy scans and quotes but does not trade.
+
+Useful read-only commands include `yield`, `arb`, `predict`, `watch`, `portfolio`, and the default `run`.
+
+## Execution boundary
+
+Live DCA, grid, run, and scalper paths require `--execute` and use `POST /v1/agent/swap/execute` with a Suwappu-managed wallet. The project does not embed a private key or local signing flow.
+
+For a self-custody design, use [transaction preparation](/guides/rest-and-custody) instead.
+
+<Tip>
+The reusable pattern is not the strategy itself; it is isolating live submission behind one explicit adapter while keeping scans, state, and risk checks independently testable.
+</Tip>

@@ -1,0 +1,46 @@
+---
+title: "Natural-language A2A CLI"
+description: "Copy a small A2A 0.3 client with Agent Card discovery, bounded task polling, and quote-only semantics"
+---
+
+The [Natural-language CLI](https://github.com/0xSoftBoi/suwappu-natural-language-cli) is a TypeScript + Python wire-level example for Suwappu A2A 0.3.
+
+Its most important rule is simple: natural-language `swap ...` requests return quotes today. The CLI never signs, broadcasts, or calls managed swap execution.
+
+## Discover first
+
+~~~bash
+bun run src/cli.ts --card
+python cli.py --card
+~~~
+
+This fetches the public Agent Card at `/.well-known/agent.json`.
+
+For scripts:
+
+~~~bash
+bun run src/cli.ts --once "price ETH SOL"
+python cli.py --once price ETH SOL
+~~~
+
+## Protocol details worth copying
+
+The clients:
+
+- send `message/send` with A2A message `kind` and compatible part `type`;
+- use `params.id` for `tasks/get` and `tasks/cancel`;
+- accept response parts carrying `kind`, `type`, or both;
+- parse JSON-RPC errors even when HTTP status is non-2xx;
+- handle immediately completed as well as `submitted` / `working` tasks;
+- bound polling with a timeout;
+- keep cancellation explicit.
+
+Local `history` is A2A task history, not on-chain or managed swap history.
+
+## Upgrade to a different surface when needed
+
+Use [hosted MCP](/guides/mcp) for structured portfolio, simulation, perps, predictions, lending, and transaction preparation. Use [REST/SDK](/guides/rest-and-custody) only when your product intentionally needs an execution capability.
+
+<Card title="A2A protocol guide" href="/guides/a2a" icon="messages">
+  See the current message shape and advertised Suwappu capabilities.
+</Card>

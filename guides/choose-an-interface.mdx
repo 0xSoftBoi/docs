@@ -1,0 +1,37 @@
+---
+title: "Choose an interface"
+description: "Decide between hosted MCP, the SDKs, Agent REST, and A2A"
+---
+
+All four surfaces reach Suwappu, but they are not interchangeable. Choose based on the behavior your product needs.
+
+| Interface | Choose it when | Authentication | Execution behavior |
+| --- | --- | --- | --- |
+| Hosted MCP | Your runtime understands MCP or needs tool discovery | Bearer key for protected calls; discovery and four tools are public | `execute_swap` only prepares unsigned transaction data |
+| TypeScript SDK | You want typed application code | `SUWAPPU_API_KEY` or explicit key | Source `0.6.0` names prepare vs managed execution explicitly |
+| Python SDK | You are building Python agents/workflows | Bearer key | Source `0.3.0` has the same explicit custody split |
+| Agent REST | You want full control over HTTP | Bearer key | `POST /swap` prepares; `POST /swap/execute` executes via managed wallet |
+| A2A 0.3 | You want natural-language quote/discovery tasks | Agent Card is public; messages are authenticated | Quote/read surface only; no A2A execution endpoint |
+
+## A practical rule
+
+If an LLM will decide which capability to call, prefer MCP plus an **application-owned allowlist**. Treat MCP annotations as descriptions, not authorization. If your application owns the whole workflow, an SDK or REST often makes the custody boundary easier to review in code.
+
+If your interface is conversational and you only need quotes or discovery, A2A is intentionally narrower.
+
+## Discover, do not copy
+
+Tool catalogs, resources, prompts, chains, tokens, and market integrations evolve. Discover them at runtime:
+
+- MCP: `tools/list`, `resources/list`, `prompts/list`
+- chains: MCP `list_chains`, SDK chain discovery, or `GET /v1/agent/chains`
+- A2A: `GET /.well-known/agent.json`
+
+<CardGroup cols={2}>
+  <Card title="MCP guide" href="/guides/mcp" icon="plug">
+    Hosted endpoint, public tools, result handling, and safety.
+  </Card>
+  <Card title="Custody map" href="/guides/rest-and-custody" icon="shield">
+    See exactly which swap calls prepare and which can move funds.
+  </Card>
+</CardGroup>

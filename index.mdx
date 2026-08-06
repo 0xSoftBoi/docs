@@ -1,108 +1,54 @@
 ---
-title: "Introduction"
-description: "Suwappu — cross-chain swaps across 14 chains via Telegram, WhatsApp, Discord, web, and API"
+title: "Build on Suwappu"
+description: "Build trading agents with Suwappu over MCP, TypeScript, Python, REST, or A2A"
 ---
 
-## What is Suwappu
+Suwappu exposes its agent platform through several deliberately different interfaces. Start with the one that fits your runtime and custody model, then discover chains and capabilities at runtime instead of hard-coding them.
 
-Suwappu is a cross-chain DEX bot: swap across 14 chains from Telegram, WhatsApp,
-Discord, the web app, or directly against the API. It's agent-native — the same API
-that powers the bot is available over REST, MCP, and A2A for building trading agents.
-
-<Card
-  title="Tokenomics"
-  icon="chart-line"
-  href="/tokenomics"
-  horizontal
->
-  How Seasons points convert to SUWP and the emission schedule across seasons.
-</Card>
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Register an agent and make a safe, read-only request.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Choose an interface" icon="code-branch" href="/guides/choose-an-interface">
+    Compare MCP, SDKs, REST, and A2A before you build.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Hosted MCP" icon="plug" href="/guides/mcp">
+    Connect an MCP client to the hosted tool, resource, and prompt surface.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Example projects" icon="boxes-stacked" href="/examples">
+    Learn from focused LangChain, CrewAI, trading, portfolio, and agent examples.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## The important boundary
 
-Everything you need to create world-class documentation.
+| Surface | Best for | Transaction boundary |
+| --- | --- | --- |
+| Hosted MCP | Tool-aware agents, discovery, simulation, markets and lending | `execute_swap` prepares an unsigned transaction |
+| TypeScript / Python SDK | Application code | Explicit self-custody preparation vs managed execution |
+| Agent REST | Lowest-level integration | `/swap` prepares; `/swap/execute` is managed execution |
+| A2A 0.3 | Natural-language quotes, prices, and discovery | No A2A execution method today |
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Warning>
+MCP's historical `execute_swap` name does **not** broadcast a transaction. It returns unsigned transaction data for the caller to review and sign. Managed server-side execution is a separate REST/SDK capability.
+</Warning>
 
-## Need inspiration?
+## Start read-only
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
+A good Suwappu integration begins with discovery, prices, quotes, portfolio reads, or simulation. Add a money-moving capability only after your own application policy has explicitly opted into it.
+
+The active chain set changes as integrations land. Use `list_chains`, SDK chain discovery, or `GET /v1/agent/chains` rather than copying a chain count into your product.
+
+## Versions matter
+
+The repository is currently ahead of some published packages:
+
+- TypeScript SDK source: `0.6.0`; npm `@suwappu/sdk`: `0.4.0`.
+- MCP stdio bridge source: `0.6.0`; npm `@suwappu/mcp-server`: `0.1.1`.
+- Python SDK source: `0.3.0`; there is no current PyPI `suwappu` release.
+
+The hosted MCP endpoint is the simplest way to use the current server capability surface without depending on an unpublished package version.
+
+<Card title="Core source" icon="github" href="https://github.com/0xSoftBoi/suwappubot">
+  Read the SDK, MCP bridge, Agent REST routes, and A2A implementation at the source.
 </Card>

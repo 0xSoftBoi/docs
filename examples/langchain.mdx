@@ -1,0 +1,55 @@
+---
+title: "LangChain"
+description: "Give LangChain agents a small Suwappu toolset with managed execution excluded by default"
+---
+
+The [Suwappu LangChain toolkit](https://github.com/0xSoftBoi/suwappu-langchain) exposes a deliberately small set of tools for ReAct/LangGraph applications.
+
+Source is preparing the `0.2.x` toolkit; npm currently serves `0.1.0`.
+
+## Default toolset
+
+The default toolkit has seven tools:
+
+- quote;
+- simulate;
+- prepare an unsigned self-custody transaction;
+- portfolio;
+- prices;
+- chains;
+- tokens.
+
+Managed-wallet execution is **not present** by default.
+
+~~~ts
+import { SuwappuToolkit } from "@suwappu/langchain-suwappu";
+
+const toolkit = new SuwappuToolkit({
+  apiKey: process.env.SUWAPPU_API_KEY!,
+});
+
+const tools = toolkit.getTools();
+~~~
+
+The pre-built ReAct helper also bundles its prompt locally, so constructing an agent does not depend on fetching the old LangChain Hub prompt at runtime.
+
+## Opt into managed execution
+
+Only construct an execution-capable toolkit inside an already-approved application path:
+
+~~~ts
+const approvedToolkit = new SuwappuToolkit({
+  apiKey: process.env.SUWAPPU_API_KEY!,
+  enableManagedExecution: true,
+});
+~~~
+
+That adds `suwappu_execute_swap`, which uses Suwappu's managed-wallet pipeline and can move funds.
+
+<Warning>
+A model saying "the user approved" is not approval state. Enforce approval in deterministic application state and use wallet policies for server-side limits.
+</Warning>
+
+## When MCP is a better fit
+
+Use [hosted MCP](/guides/mcp) if you want the larger live catalog—predictions, perps, lending, managed status/history, wallet policies, resources, and prompts. Keep this toolkit when a narrow LangChain-native allowlist is the feature.

@@ -1,0 +1,62 @@
+---
+title: "A2A 0.3"
+description: "Build natural-language quote and discovery flows against Suwappu's A2A endpoint"
+---
+
+Suwappu exposes a narrow A2A 0.3 surface for natural-language quote and discovery tasks.
+
+<Warning>
+There is **no A2A execution endpoint today**. A message such as "swap 0.5 ETH to USDC on base" produces a quote; it does not sign, broadcast, or call managed swap execution.
+</Warning>
+
+## Discover the Agent Card
+
+~~~bash
+curl -sS https://api.suwappu.bot/.well-known/agent.json
+~~~
+
+Use the Agent Card rather than copying capabilities into your client.
+
+## Send a message
+
+Authenticated JSON-RPC requests go to `https://api.suwappu.bot/a2a`:
+
+~~~json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "message/send",
+  "params": {
+    "message": {
+      "kind": "message",
+      "role": "user",
+      "parts": [
+        {
+          "kind": "text",
+          "type": "text",
+          "text": "swap 0.5 ETH to USDC on base"
+        }
+      ]
+    }
+  }
+}
+~~~
+
+Current natural-language capabilities include:
+
+- same-chain EVM/Solana quotes;
+- prices;
+- chain discovery;
+- Solana token discovery and token hints on other chains;
+- portfolio integration hints;
+- help.
+
+A2A task lookup/cancel uses `params.id`. The server also accepts legacy `taskId` for compatibility. Output parts include both `kind` and `type` while clients migrate between conventions.
+
+## When to use MCP instead
+
+Use [hosted MCP](/guides/mcp) when your agent needs structured portfolio calls, simulation, transaction preparation, predictions, perps, lending, or wallet-policy tools. A2A is intentionally a smaller conversational surface.
+
+<Card title="Natural-language CLI example" href="/examples/natural-language-cli" icon="terminal">
+  See TypeScript and Python A2A 0.3 clients with bounded polling and quote-only semantics.
+</Card>

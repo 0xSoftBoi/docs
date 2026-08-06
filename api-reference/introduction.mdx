@@ -1,33 +1,71 @@
 ---
-title: 'Introduction'
-description: 'Example section for showcasing API endpoints'
+title: "Agent API"
+description: "Direct HTTP contract for Suwappu agents"
 ---
 
-<Note>
-  If you're not looking to build API reference documentation, you can delete
-  this section by removing the api-reference folder.
-</Note>
+Base URL:
 
-## Welcome
+~~~text
+https://api.suwappu.bot
+~~~
 
-There are two ways to build API documentation: [OpenAPI](https://mintlify.com/docs/api-playground/openapi/setup) and [MDX components](https://mintlify.com/docs/api-playground/mdx/configuration). For the starter kit, we are using the following OpenAPI specification.
-
-<Card
-  title="Plant Store Endpoints"
-  icon="leaf"
-  href="https://github.com/mintlify/starter/blob/main/api-reference/openapi.json"
->
-  View the OpenAPI specification file
+<Card title="Live OpenAPI" icon="brackets-curly" href="https://api.suwappu.bot/v1/agent/openapi">
+  Inspect the current machine-readable Agent API contract.
 </Card>
 
-## Authentication
+## Register and authenticate
 
-All API endpoints are authenticated using Bearer tokens and picked up from the specification file.
+Agent registration is public:
 
-```json
-"security": [
-  {
-    "bearerAuth": []
-  }
-]
-```
+~~~bash
+curl -sS -X POST https://api.suwappu.bot/v1/agent/register \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"my-agent"}'
+~~~
+
+Store the returned key securely. Authenticated routes use:
+
+~~~text
+Authorization: Bearer suwappu_sk_...
+~~~
+
+## Core builder routes
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/v1/agent/chains` | Discover chains |
+| `GET` | `/v1/agent/tokens` | Discover tokens |
+| `GET` | `/v1/agent/prices` | Read token prices |
+| `GET` | `/v1/agent/portfolio` | Read a wallet portfolio; requires wallet address |
+| `POST` | `/v1/agent/quote` | Create a cached swap quote |
+| `POST` | `/v1/agent/swap/simulate` | Dry-run a cached quote |
+| `POST` | `/v1/agent/swap` | Prepare an unsigned self-custody transaction |
+| `POST` | `/v1/agent/swap/execute` | **Managed-wallet execution** |
+| `GET` | `/v1/agent/swap/status/:swapId` | Inspect a managed swap |
+| `GET` | `/v1/agent/swaps` | List managed swap history |
+
+<Warning>
+`POST /v1/agent/swap` and `POST /v1/agent/swap/execute` have different custody semantics. Read [Agent REST and custody](/guides/rest-and-custody) before wiring an execution path.
+</Warning>
+
+## Quote body
+
+A same-chain wallet-bound quote uses snake_case HTTP fields:
+
+~~~json
+{
+  "from_token": "USDC",
+  "to_token": "ETH",
+  "amount": "100",
+  "chain": "base",
+  "wallet_address": "0xYourWallet"
+}
+~~~
+
+For cross-chain quotes, use `from_chain` and `to_chain`.
+
+SDKs translate their language-native argument names to these HTTP fields. When debugging an integration, compare the actual network request with the live OpenAPI contract rather than assuming SDK and REST casing is identical.
+
+## Other surfaces
+
+The Agent API also backs prediction markets, perpetual futures, lending, agent wallets/policies, approvals, audit, and control-plane capabilities. Prefer the SDK namespaces or hosted MCP discovery for those higher-level surfaces unless you specifically need raw HTTP.

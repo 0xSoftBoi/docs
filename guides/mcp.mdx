@@ -1,0 +1,76 @@
+---
+title: "Hosted MCP"
+description: "Connect to Suwappu's current MCP tools, resources, and prompts"
+---
+
+Use the hosted Streamable HTTP endpoint for the current MCP surface:
+
+~~~text
+https://api.suwappu.bot/mcp
+~~~
+
+Authenticated calls use:
+
+~~~text
+Authorization: Bearer $SUWAPPU_API_KEY
+~~~
+
+The server currently supports MCP protocol versions `2024-11-05`, `2025-03-26`, and `2025-06-18`. Raw clients should initialize, then send `notifications/initialized`.
+
+## Discover the surface
+
+Call `tools/list` at runtime. The current catalog has 22 tools:
+
+| Area | Tools |
+| --- | --- |
+| Core read/quote | `get_quote`, `get_portfolio`, `get_prices`, `list_chains`, `list_tokens`, `get_tempo_tokens`, `browse_mpp_directory` |
+| Simulation | `simulate_swap` |
+| Unsigned transaction preparation | `execute_swap` |
+| Predictions | `predict_markets`, `predict_market`, `predict_book`, `predict_price`, `predict_trades` |
+| Perps | `perps_markets`, `perps_quote`, `perps_positions` |
+| Lending | `lend_markets`, `lend_market` |
+| Managed swap observability | `get_swap_status`, `get_swap_history` |
+| Wallet policy | `list_wallet_policies` |
+
+The endpoint also exposes resources and prompts through `resources/list` / `resources/read` and `prompts/list` / `prompts/get`.
+
+## Public calls
+
+MCP lifecycle/discovery is public: `initialize`, `tools/list`, resource discovery/read, prompt discovery/get, and `notifications/initialized`.
+
+Four tool calls are also public:
+
+- `list_chains`
+- `list_tokens`
+- `get_tempo_tokens`
+- `browse_mpp_directory`
+
+Treat every other tool as authenticated unless runtime discovery says otherwise.
+
+## Handle results defensively
+
+For every call:
+
+1. check the JSON-RPC envelope for `error`;
+2. check a successful `tools/call` result for `isError: true`;
+3. prefer `structuredContent` when the tool declares an `outputSchema`;
+4. fall back to text content otherwise;
+5. intersect discovered tools with your own allowlist.
+
+<Warning>
+Tool annotations are behavioral metadata, not an authorization policy.
+</Warning>
+
+## The historical `execute_swap` name
+
+MCP `execute_swap` consumes a cached quote and returns an **unsigned** transaction. It does not call the managed execution route and does not create a managed swap record.
+
+Managed execution is `POST /v1/agent/swap/execute`. Accordingly, `get_swap_status` and `get_swap_history` describe managed swap records, not every transaction an MCP client may sign and broadcast itself.
+
+## stdio clients
+
+Repository source `@suwappu/mcp-server` `0.6.0` is a thin stdio bridge that forwards hosted tools, resources, prompts, and hosted auth behavior. npm currently publishes `0.1.1`, so prefer the hosted endpoint until the forwarding bridge is published.
+
+<Card title="MCP advisor example" href="/examples/mcp-advisor" icon="brain">
+  See a small MCP client that discovers the live catalog and applies a local four-tool allowlist.
+</Card>

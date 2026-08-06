@@ -1,0 +1,35 @@
+---
+title: "Arbitrage scanner"
+description: "Find cross-chain price discrepancies without confusing gross spread with executable profit"
+---
+
+The [Suwappu Arb Scanner](https://github.com/0xSoftBoi/suwappu-arb-scanner) is a read-only TypeScript monitoring example. It reads current prices, calculates gross cross-chain spreads, and can emit alerts. It never signs or broadcasts.
+
+## Run a scan
+
+~~~bash
+git clone https://github.com/0xSoftBoi/suwappu-arb-scanner.git
+cd suwappu-arb-scanner
+bun install --frozen-lockfile
+export SUWAPPU_API_KEY=suwappu_sk_...
+bun run scan
+~~~
+
+The integration uses the current `GET /v1/agent/prices` REST shape behind a tiny `PriceReader` interface, which keeps scan math testable while npm `@suwappu/sdk@0.4.0` still has the older price helper.
+
+## Gross spread is not profit
+
+If ETH is $3,400 on one chain and $3,434 on another, the observed gross spread is 1%. The scanner does **not** subtract:
+
+- price impact or slippage;
+- gas;
+- bridging costs or latency;
+- provider/protocol fees;
+- liquidity limits;
+- stale-quote or MEV risk.
+
+So the output is a candidate for investigation, not an executable-profit claim.
+
+<Tip>
+Keep detection read-only. When a candidate matters, obtain a route-specific quote and simulate the actual wallet/route before designing any execution workflow.
+</Tip>

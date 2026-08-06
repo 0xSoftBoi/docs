@@ -1,0 +1,35 @@
+---
+title: "Prediction markets"
+description: "Use Suwappu prediction-market data for research agents without granting order authority"
+---
+
+Suwappu exposes prediction-market research through SDK APIs and five hosted MCP tools:
+
+- `predict_markets`
+- `predict_market`
+- `predict_book`
+- `predict_price`
+- `predict_trades`
+
+These MCP tools are read-only.
+
+## Build a research surface first
+
+A useful research workflow can:
+
+1. search for markets;
+2. load full market metadata;
+3. inspect the order book;
+4. read current outcome prices;
+5. inspect recent trades;
+6. combine that evidence with an application-owned thesis or alert rule.
+
+The current SDK source also has broader prediction helpers, including account/order APIs. Do not automatically expose write methods just because they are present in a client library.
+
+<Warning>
+Market research and order authority should be separate toolsets. If your product later places or cancels orders, add explicit approval, policy limits, and a destructive capability boundary.
+</Warning>
+
+<Card title="Prediction explorer example" href="/examples/prediction-bot" icon="chart-line">
+  See a TypeScript + Python CLI that intentionally stops at read-only research.
+</Card>

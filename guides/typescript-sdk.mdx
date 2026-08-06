@@ -1,0 +1,87 @@
+---
+title: "TypeScript SDK"
+description: "Build against the custody-aware Suwappu TypeScript client"
+---
+
+Repository source is `@suwappu/sdk` `0.6.0`. The latest npm release is currently `0.4.0`.
+
+<Warning>
+The examples on this page describe source `0.6.0`. Until `0.6.0` is published, `npm install @suwappu/sdk` installs an older API. Verify the installed version before copying source-only methods.
+</Warning>
+
+## Read-only start
+
+~~~ts
+import { Suwappu } from "@suwappu/sdk";
+
+const client = new Suwappu({ apiKey: process.env.SUWAPPU_API_KEY });
+
+const quote = await client.getQuote({
+  from: "USDC",
+  to: "ETH",
+  chain: "base",
+  amount: "100",
+});
+
+console.log(quote.toAmount, quote.amountOutMin, quote.route);
+console.log(await client.listChains());
+~~~
+
+For cross-chain quotes, use `fromChain` and `toChain`. If a quote will be simulated or prepared for a specific self-custody wallet, pass `walletAddress` when quoting.
+
+## Self-custody: prepare only
+
+~~~ts
+const quote = await client.getQuote({
+  from: "USDC",
+  to: "ETH",
+  chain: "base",
+  amount: "100",
+  walletAddress: "0xYourWallet",
+});
+
+const simulation = await client.simulateSwap({
+  quoteId: quote.id,
+  walletAddress: "0xYourWallet",
+});
+if (!simulation.success) throw new Error(simulation.reason);
+
+const prepared = await client.prepareSwap({
+  quoteId: quote.id,
+  walletAddress: "0xYourWallet",
+});
+~~~
+
+`prepareSwap()` calls `POST /v1/agent/swap`. The response contains unsigned transaction data. Your application reviews, signs, and broadcasts it.
+
+## Managed wallet: explicit execution
+
+~~~ts
+const [wallet] = await client.agent.listWallets();
+if (!wallet) throw new Error("Create a managed wallet first");
+
+const quote = await client.getQuote({
+  from: "USDC",
+  to: "ETH",
+  chain: "base",
+  amount: "100",
+  walletAddress: wallet.address,
+});
+
+const simulation = await client.simulateSwap({
+  quoteId: quote.id,
+  walletAddress: wallet.address,
+});
+if (!simulation.success) throw new Error(simulation.reason);
+
+const execution = await client.executeManagedSwap(quote);
+console.log(execution.swapId, execution.status);
+~~~
+
+`executeManagedSwap()` calls `POST /v1/agent/swap/execute`. Legacy `swap()` and `executeSwap()` remain managed-execution aliases; new code should use the explicit method name.
+
+Managed status/history is available with `getSwapStatus()` and `listSwaps()`.
+
+<Card title="SDK source and full API" icon="github" href="https://github.com/0xSoftBoi/suwappubot/tree/main/packages/sdk">
+  Read the package source, namespaces, types, and release status.
+</Card>

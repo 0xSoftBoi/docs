@@ -1,0 +1,69 @@
+---
+title: "Agent REST and custody"
+description: "Understand Suwappu's direct HTTP API and the self-custody versus managed execution boundary"
+---
+
+Agent REST is the lowest-level integration surface. Authenticated routes use:
+
+~~~text
+Authorization: Bearer $SUWAPPU_API_KEY
+~~~
+
+## Swap lifecycle
+
+| Action | Method and path | Moves funds by itself? |
+| --- | --- | --- |
+| Quote | `POST /v1/agent/quote` | No |
+| Simulate | `POST /v1/agent/swap/simulate` | No |
+| Prepare self-custody transaction | `POST /v1/agent/swap` | No — returns unsigned transaction data |
+| Managed execution | `POST /v1/agent/swap/execute` | **Yes** — managed-wallet pipeline |
+| Managed status | `GET /v1/agent/swap/status/:swapId` | No |
+| Managed history | `GET /v1/agent/swaps` | No |
+
+## Get a wallet-bound quote
+
+~~~bash
+curl -sS -X POST https://api.suwappu.bot/v1/agent/quote \
+  -H "Authorization: Bearer $SUWAPPU_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "from_token": "USDC",
+    "to_token": "ETH",
+    "amount": "100",
+    "chain": "base",
+    "wallet_address": "0xYourWallet"
+  }'
+~~~
+
+For cross-chain requests, use `from_chain` and `to_chain`.
+
+## Simulate before execution
+
+Simulation consumes the cached quote and the wallet that will be used:
+
+~~~json
+{
+  "quote_id": "quote_...",
+  "wallet_address": "0xYourWallet"
+}
+~~~
+
+Post that body to `/v1/agent/swap/simulate`.
+
+## Pick one transaction path
+
+For self-custody, send `quote_id` and `wallet_address` to `POST /v1/agent/swap`. Review the returned unsigned transaction, then sign and submit it with your own wallet/RPC stack.
+
+For managed custody, `POST /v1/agent/swap/execute` consumes the quote through the authenticated agent's managed-wallet pipeline. Make that capability an explicit application and user opt-in.
+
+<Note>
+Managed status/history only describes managed swap records. A transaction prepared through MCP or `POST /v1/agent/swap` is not automatically a managed swap record.
+</Note>
+
+## Builder safety baseline
+
+- bind the quote and simulation to the wallet you will actually use;
+- fail closed when simulation fails or is unavailable;
+- enforce trade limits in deterministic application code;
+- keep self-custody signing code separate from managed execution code;
+- treat model output as input to policy, never as authorization.

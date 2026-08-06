@@ -1,0 +1,35 @@
+---
+title: "Prediction market explorer"
+description: "Explore prediction markets without exposing order placement or cancellation"
+---
+
+The [Suwappu Prediction Bot](https://github.com/0xSoftBoi/suwappu-prediction-bot) is intentionally a **read-only research client** in both TypeScript and Python.
+
+## What it exposes
+
+`browse`, `detail`, `book`, `price`, `trades`, `positions`, `orders`, and `events` cover market discovery, order books, current prices, recent trades, and account reads.
+
+There is deliberately no order-placement or cancellation command even though newer SDK source has write methods.
+
+~~~bash
+bun run src/cli.ts browse --query bitcoin --top 5
+bun run src/cli.ts book --id <market-id>
+bun run src/cli.ts trades --id <market-id> --limit 20
+~~~
+
+## Publication boundary
+
+Published `@suwappu/sdk@0.4.x` covers prediction market listing/details. The example uses a small read-only REST bridge for newer TypeScript data endpoints. Its Python path pins the source-only Python SDK to a tested core commit.
+
+That keeps the example reproducible without giving a research agent an unnecessary financial action.
+
+## Build from the pattern
+
+Use this architecture for market-research agents:
+
+1. make market discovery and evidence collection independently usable;
+2. keep account reads distinct from market-wide reads;
+3. do not add write methods to a broad research toolset;
+4. if you later add trading, create a separate approved tool/capability boundary.
+
+See [Prediction markets](/guides/prediction-markets) for the hosted MCP/SDK surface.

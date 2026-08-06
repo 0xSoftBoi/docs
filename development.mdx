@@ -1,94 +1,42 @@
 ---
-title: 'Development'
-description: 'Preview changes locally to update your docs'
+title: "Contribute to the docs"
+description: "Preview and validate Suwappu builder documentation locally"
 ---
 
-<Info>
-  **Prerequisites**:
-  - Node.js version 19 or higher
-  - A docs repository with a `docs.json` file
-</Info>
+Suwappu's documentation is MDX configured by `docs.json`.
 
-Follow these steps to install and run Mintlify on your operating system.
+## Preview locally
 
-<Steps>
-<Step title="Install the Mintlify CLI">
-
-```bash
+~~~bash
+git clone https://github.com/0xSoftBoi/docs.git
+cd docs
 npm i -g mint
-```
-</Step>
-
-<Step title="Preview locally">
-
-Navigate to your docs directory where your `docs.json` file is located, and run the following command:
-
-```bash
 mint dev
-```
+~~~
 
-A local preview of your documentation will be available at `http://localhost:3000`.
+Open the local URL printed by the CLI and check both light and dark modes when changing components or navigation.
 
-</Step>
-</Steps>
+## Validate links
 
-## Custom ports
-
-By default, Mintlify uses port 3000. You can customize the port Mintlify runs on by using the `--port` flag. For example, to run Mintlify on port 3333, use this command:
-
-```bash
-mint dev --port 3333
-```
-
-If you attempt to run Mintlify on a port that's already in use, it will use the next available port:
-
-```md
-Port 3000 is already in use. Trying 3001 instead.
-```
-
-## Mintlify versions
-
-Please note that each CLI release is associated with a specific version of Mintlify. If your local preview does not align with the production version, please update the CLI:
-
-```bash
-npm mint update
-```
-
-## Validating links
-
-The CLI can assist with validating links in your documentation. To identify any broken links, use the following command:
-
-```bash
+~~~bash
 mint broken-links
-```
+~~~
 
-## Deployment
+Before opening a docs change:
 
-If the deployment is successful, you should see the following:
+- keep examples copyable and secret-free;
+- distinguish published package versions from repository source;
+- discover dynamic catalogs/chains instead of hard-coding counts;
+- state whether an action is read-only, unsigned/self-custody, or managed execution;
+- link example-project behavior back to the underlying SDK/MCP/REST contract.
 
-<Frame>
-  <img src="/images/checks-passed.png" alt="Screenshot of a deployment confirmation message that says All checks have passed." style={{ borderRadius: '0.5rem' }} />
-</Frame>
+## Source-of-truth order
 
-## Code formatting
+When docs disagree, verify against runtime/source in this order:
 
-We suggest using extensions on your IDE to recognize and format MDX. If you're a VSCode user, consider the [MDX VSCode extension](https://marketplace.visualstudio.com/items?itemName=unifiedjs.vscode-mdx) for syntax highlighting, and [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) for code formatting.
+1. live MCP discovery or live OpenAPI for the deployed protocol surface;
+2. `0xSoftBoi/suwappubot` source for the next SDK/MCP package contract;
+3. published package version for what a fresh package install can actually import;
+4. satellite examples for focused implementation patterns.
 
-## Troubleshooting
-
-<AccordionGroup>
-  <Accordion title='Error: Could not load the "sharp" module using the darwin-arm64 runtime'>
-
-    This may be due to an outdated version of node. Try the following:
-    1. Remove the currently-installed version of the CLI: `npm remove -g mint`
-    2. Upgrade to Node v19 or higher.
-    3. Reinstall the CLI: `npm i -g mint`
-  </Accordion>
-
-  <Accordion title="Issue: Encountering an unknown error">
-  
-    Solution: Go to the root of your device and delete the `~/.mintlify` folder. Then run `mint dev` again.
-  </Accordion>
-</AccordionGroup>
-
-Curious about what changed in the latest CLI version? Check out the [CLI changelog](https://www.npmjs.com/package/mintlify?activeTab=versions).
+This prevents docs from accidentally presenting unreleased source APIs as already published packages.

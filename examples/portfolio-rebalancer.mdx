@@ -1,0 +1,37 @@
+---
+title: "Portfolio rebalancer"
+description: "Calculate drift in USD, preview an exact rebalance plan, then opt into managed execution"
+---
+
+The [Portfolio Rebalancer](https://github.com/0xSoftBoi/suwappu-portfolio-rebalancer) is a preview-first example for a common money-moving agent pattern.
+
+## Safe lifecycle
+
+~~~bash
+bun src/index.ts check
+bun src/index.ts rebalance
+bun src/index.ts rebalance --execute
+~~~
+
+The first two commands do not submit swaps. Live mode:
+
+1. measures portfolio drift in USD;
+2. fetches the source token's USD price;
+3. converts the USD rebalance intent into **source-token units**;
+4. creates a fresh quote;
+5. simulates it for the configured wallet;
+6. submits through managed execution only if simulation succeeds.
+
+<Warning>
+USD intent and quote input units are not interchangeable. A $425 ETH rebalance must not become a request to swap 425 ETH. Keep valuation units and token units explicit in your types and tests.
+</Warning>
+
+## Controls to copy
+
+- preview is the default;
+- `SUWAPPU_WALLET_ADDRESS` is an address, never a private key;
+- `MAX_REBALANCE_USD` caps aggregate live intent locally;
+- Suwappu wallet policies should enforce the durable server-side limits;
+- simulation failure stops execution.
+
+The repo includes a regression test for the USD-to-source-token conversion because this is exactly the kind of unit bug that can turn a reasonable strategy into an unsafe trade.

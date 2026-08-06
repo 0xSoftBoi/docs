@@ -1,0 +1,59 @@
+---
+title: "Build a trading bot"
+description: "Use price targets, wallet-bound quotes, simulation, and explicit managed-execution gates"
+---
+
+The [Suwappu Trading Bot](https://github.com/0xSoftBoi/suwappu-trading-bot) demonstrates the complete managed-wallet safety path while remaining preview-only by default.
+
+## Start in preview
+
+~~~bash
+bun src/cli.ts --chain base --from USDC --to ETH --amount 25 --target 2000
+~~~
+
+Preview reads a current price and obtains quotes. It cannot submit a transaction.
+
+`--amount` is always in **source-token units**. With `--from USDC`, 25 means 25 USDC; with `--from ETH`, it means 25 ETH.
+
+## Enable managed execution deliberately
+
+Live mode requires all three pieces:
+
+- `--execute`;
+- `SUWAPPU_ALLOW_MANAGED_EXECUTION=1`;
+- `SUWAPPU_WALLET_ADDRESS`.
+
+~~~bash
+export SUWAPPU_WALLET_ADDRESS=0x...
+export SUWAPPU_ALLOW_MANAGED_EXECUTION=1
+
+bun src/cli.ts \
+  --chain base \
+  --from USDC \
+  --to ETH \
+  --amount 25 \
+  --target 2000 \
+  --execute \
+  --max-trades 1
+~~~
+
+When the price condition is met, the bot:
+
+1. validates a current, positive chain-specific USD price;
+2. creates a fresh quote bound to the intended wallet;
+3. simulates that quote for the same wallet;
+4. requires explicit simulation success;
+5. submits the quote to `POST /v1/agent/swap/execute`;
+6. stops after the configured number of submissions (`1` by default).
+
+A missing, zero, negative, or malformed price is an error—not a buy signal.
+
+## Keep custody names honest
+
+This bot uses **managed execution**. It does not implement self-custody signing.
+
+For self-custody, use [`prepareSwap` / `POST /v1/agent/swap`](/guides/rest-and-custody). Hosted MCP's historical `execute_swap` also returns unsigned transaction data; it is not the managed call this bot uses.
+
+<Warning>
+A polling loop multiplies mistakes. Put limits around number of submissions, consecutive failures, wallet policy, and trade size before you make it long-running.
+</Warning>

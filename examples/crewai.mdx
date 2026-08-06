@@ -1,0 +1,42 @@
+---
+title: "CrewAI"
+description: "Split market analysis, risk review, and trade planning across agents without exposing execution by default"
+---
+
+The Suwappu CrewAI reference uses three roles—market analyst, risk manager, and trade planner—to show a multi-agent workflow where reasoning does not automatically grant transaction authority.
+
+<Note>
+The maintained `suwappu-crewai-crew` repository currently requires repository access. This guide documents the integration pattern without requiring that source.
+</Note>
+
+## Role boundary
+
+| Role | Suwappu capabilities | Moves funds by default? |
+| --- | --- | --- |
+| Market analyst | prices, chains, tokens, portfolio | No |
+| Risk manager | prices, portfolio | No |
+| Trade planner | quote, simulate | No |
+| Executor in opt-in mode | quote, simulate, managed execute | **Yes** |
+
+The project pins the source-only Python SDK to a tested core commit rather than pretending a PyPI `suwappu` package exists.
+
+## Two host-side gates
+
+Live managed-wallet execution is exposed only when both controls are present:
+
+~~~bash
+export SUWAPPU_ALLOW_MANAGED_EXECUTION=1
+suwappu-crew --execute "Execute the already-approved plan"
+~~~
+
+Without `--execute`, the executor tool is absent from the crew's toolset. The environment variable is a second guard for direct/imported use.
+
+## Pattern to copy
+
+1. give each role only the minimum tools it needs;
+2. make quote and simulation available before execution;
+3. store approval outside the prompt;
+4. construct the live toolset only after that approval;
+5. add Suwappu wallet policies before funding a managed wallet.
+
+This pattern applies equally to other multi-agent frameworks: role prompts shape behavior, but deterministic tool availability defines authority.

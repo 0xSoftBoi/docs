@@ -1,0 +1,59 @@
+---
+title: "MCP portfolio advisor"
+description: "Copy a small MCP client with discovery, session handling, structured results, and a local allowlist"
+---
+
+The [Suwappu MCP Advisor](https://github.com/0xSoftBoi/suwappu-mcp-advisor) is the best low-level MCP reference when you want to see the protocol plumbing instead of hiding it behind a framework.
+
+It implements the same client behavior in TypeScript and Python:
+
+- MCP `2025-06-18` initialize + `notifications/initialized`;
+- JSON and SSE Streamable HTTP responses;
+- MCP session preservation;
+- tool/resource/prompt discovery;
+- `structuredContent` preference with text fallback;
+- `isError` fail-closed handling;
+- an application-owned allowlist.
+
+## Local policy
+
+The advisor allows only:
+
+~~~text
+get_portfolio
+get_prices
+list_chains
+get_quote
+~~~
+
+Even `get_quote` runs only when `--quotes` is explicitly requested. It never calls MCP `execute_swap` and never submits REST managed execution.
+
+## Inspect the live server anonymously
+
+~~~bash
+bun run src/advisor.ts --catalog
+# or
+python advisor.py --catalog
+~~~
+
+MCP handshake/discovery is public, so catalog mode does not need a Suwappu API key.
+
+## Pattern to copy
+
+~~~text
+discover server capabilities
+        ↓
+intersect with app allowlist
+        ↓
+validate app-owned inputs
+        ↓
+call tool
+        ↓
+check JSON-RPC + isError
+        ↓
+consume structuredContent/text
+~~~
+
+The critical idea is that server discovery answers “what exists?” while your own policy answers “what may this application call?”
+
+See the [Hosted MCP guide](/guides/mcp) for the complete current catalog and custody boundary.

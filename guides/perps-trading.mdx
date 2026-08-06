@@ -1,0 +1,28 @@
+---
+title: "Perpetual futures"
+description: "Explore perps markets, quotes, and positions without turning research into order execution"
+---
+
+Suwappu's current builder surface for perpetual futures is intentionally read-only.
+
+| Operation | TypeScript SDK | Hosted MCP | Side effect |
+| --- | --- | --- | --- |
+| Markets | `client.perps.markets()` | `perps_markets` | Read-only |
+| Quote | `client.perps.quote(...)` | `perps_quote` | Read-only |
+| Positions | `client.perps.positions(address)` | `perps_positions` | Read-only |
+
+<Warning>
+A perps quote can include estimated entry price, margin, liquidation price, funding, and fees. It does **not** open a leveraged position.
+</Warning>
+
+## Quote safely
+
+A builder should first load the current market list, use each market's returned `maxLeverage`, and reject non-positive size/leverage or unknown markets before asking for a quote.
+
+The Suwappu Perps Explorer reference follows that pattern and deliberately has no open/close/order command. The repository is currently access-controlled, but the public surface above is available through the SDK and hosted MCP.
+
+## Why keep it narrow
+
+Leverage makes accidental authority especially expensive. If position execution is added in the future, model it as a new destructive capability with explicit approval and limits; do not change the meaning of a read-only `quote` method.
+
+For MCP clients, use a local allowlist containing only `perps_markets`, `perps_quote`, and `perps_positions` when research is all the product needs.

@@ -11,6 +11,17 @@ A repo can be production-ready without moving funds. Monitoring, alerting, resea
 
 ## The loop
 
+```mermaid actions={false}
+flowchart TD
+  A["1. Customer job"] --> B["2. Evidence + economics"]
+  B --> C["3. Authority + cost"]
+  C --> D["4. Failure + durable state"]
+  D --> E["5. Ops + security"]
+  E --> F["6. CI + release evidence"]
+  F -->|pass| G["Ship + measure value"]
+  G -->|next evidence| A
+```
+
 <Steps>
 <Step title="Pick one customer job">
 Write one sentence: who has the problem, what repeated decision/workflow hurts, and what this product returns. Name what the product deliberately does not do.

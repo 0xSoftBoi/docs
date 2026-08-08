@@ -25,4 +25,8 @@ The Suwappu Perps Explorer reference follows that pattern and deliberately has n
 
 Leverage makes accidental authority especially expensive. If position execution is added in the future, model it as a new destructive capability with explicit approval and limits; do not change the meaning of a read-only `quote` method.
 
-For MCP clients, use a local allowlist containing only `perps_markets`, `perps_quote`, and `perps_positions` when research is all the product needs.
+For MCP clients, use a local allowlist containing only perps_markets, perps_quote, and perps_positions when research is all the product needs.
+
+<Card title="Perps risk monitor" href="/examples/perps-risk-monitor" icon="bell">
+  Turn those reads into a durable liquidation-distance transition monitor without adding order authority.
+</Card>

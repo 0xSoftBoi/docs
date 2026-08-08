@@ -1,35 +1,46 @@
 ---
-title: "Prediction market explorer"
-description: "Explore prediction markets without exposing order placement or cancellation"
+title: "Prediction market monitor"
+description: "Build credential-free market-health snapshots and durable threshold alerts without order authority"
 ---
 
-The [Suwappu Prediction Bot](https://github.com/0xSoftBoi/suwappu-prediction-bot) is intentionally a **read-only research client** in both TypeScript and Python.
+The [Suwappu Prediction Bot](https://github.com/0xSoftBoi/suwappu-prediction-bot) is a standalone v2 **read-only prediction-market monitor**.
 
-## What it exposes
+Research and watch commands need no API key. The repo intentionally has no order-placement or cancellation command; authenticated positions/orders are account reads only.
 
-`browse`, `detail`, `book`, `price`, `trades`, `positions`, `orders`, and `events` cover market discovery, order books, current prices, recent trades, and account reads.
-
-There is deliberately no order-placement or cancellation command even though newer SDK source has write methods.
+## Start with market evidence
 
 ~~~bash
-bun run src/cli.ts browse --query bitcoin --top 5
-bun run src/cli.ts book --id <market-id>
-bun run src/cli.ts trades --id <market-id> --limit 20
+bun src/cli.ts browse --query bitcoin --top 5
+bun src/cli.ts snapshot --id <market-id> --trades 20
 ~~~
 
-## Publication boundary
+A snapshot combines detail, midpoint prices, books, and recent trades into market-health evidence: best bid/ask/spread, near-book depth, midpoint/last-trade context, capture/freshness metadata, and warnings for inactive or inconsistent books.
 
-Published `@suwappu/sdk@0.4.x` covers prediction market listing/details. The example uses a small read-only REST bridge for newer TypeScript data endpoints. Its Python path pins the source-only Python SDK to a tested core commit.
+The reads are not atomic. A midpoint is not a fill price, and a market price is not evidence that a forecasting model is calibrated.
 
-That keeps the example reproducible without giving a research agent an unnecessary financial action.
+## Durable watch rules
 
-## Build from the pattern
+~~~bash
+bun src/cli.ts watch \
+  --id <market-id> \
+  --outcome Yes \
+  --above 0.60 \
+  --hysteresis 0.02 \
+  --max-spread 0.03 \
+  --min-depth 50 \
+  --cooldown-seconds 3600
+~~~
 
-Use this architecture for market-research agents:
+The command emits one JSON decision per scheduler tick. Alert becomes true only after the threshold is crossed with required market-quality evidence and the cooldown permits delivery. Hysteresis suppresses threshold flapping; thin/wide/missing evidence yields insufficient_data without erasing prior rule state.
 
-1. make market discovery and evidence collection independently usable;
-2. keep account reads distinct from market-wide reads;
-3. do not add write methods to a broad research toolset;
-4. if you later add trading, create a separate approved tool/capability boundary.
+The v2 single-node contract adds private/atomic state, an exclusive writer lock, bounded safe-GET retries/timeouts, status-only errors, metadata-only operation events, a non-root container, dependency audit, and CodeQL.
 
-See [Prediction markets](/guides/prediction-markets) for the hosted MCP/SDK surface.
+## Build the paid layer
+
+The commercial ladder is natural: free screener → saved durable alerts → richer research workspace/history → team/API/webhook tiers. Keep external delivery idempotency in the delivery service; monitor-state dedupe is not exactly-once delivery across a network.
+
+If you need direct venue trading or real-time venue streams, use the venue SDK/stream and keep this read-only Suwappu product boundary honest.
+
+<Card title="Prediction-market surface" href="/guides/prediction-markets" icon="chart-line">
+  See the underlying Suwappu prediction-market reads.
+</Card>

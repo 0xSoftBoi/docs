@@ -1,0 +1,43 @@
+---
+title: "Perps risk monitor"
+description: "Build a durable liquidation-distance alert workflow without giving a research service trading authority"
+---
+
+The Suwappu Perps Risk Monitor keeps the historical suwappu-perps-trader repository name, but v2 deliberately does **not** trade. It turns market/position reads into a durable alert state machine.
+
+## The product primitive
+
+The one-shot risk view derives notional, P&L on margin, liquidation distance, and leverage utilization. The watch command adds durable transition state and hysteresis:
+
+~~~bash
+export SUWAPPU_API_KEY=suwappu_sk_...
+export HL_ADDRESS=0x...
+
+bun src/cli.ts risk --warn-within 10 --json
+bun src/cli.ts watch --warn-within 10 --hysteresis 2 --json
+~~~
+
+The example threshold values demonstrate mechanics; they are not risk recommendations.
+
+## Why the state machine matters
+
+The v2 monitor:
+
+- keys rule identity to wallet + market + side + thresholds;
+- preserves prior alert state when liquidation data is unavailable;
+- does not call a disappeared position recovered;
+- deduplicates repeated absence after the first reconciliation signal;
+- writes state atomically and fails closed on corruption;
+- uses a one-owner lock for the single-node contract.
+
+A multi-replica service should graduate to transactional shared state plus an outbox instead of mounting the JSON state on multiple workers.
+
+## What to sell
+
+The commercial layer is the workflow around trustworthy alerts: multi-wallet monitoring, delivery history, teams/acknowledgements, API/webhooks, audit exports, quotas, tenant isolation, and eventually enterprise controls such as SSO/RBAC and HA state.
+
+The repo contains no signing key or open/close/order-placement path. If execution is ever added, treat it as a new authority class and re-run the [production-readiness loop](/guides/production-readiness).
+
+<Card title="Perps data semantics" href="/guides/perps-trading" icon="wave-square">
+  See the current read-only Suwappu perps surface.
+</Card>

@@ -1,51 +1,45 @@
 ---
 title: "DCA scheduler"
-description: "Build recurring swap plans with explicit timezones, overlap protection, previews, and managed-execution gates"
+description: "Turn each scheduled wall-clock slot into at most one durable economic action"
 ---
 
-The [Suwappu DCA Bot](https://github.com/0xSoftBoi/suwappu-dca-bot) combines cron scheduling with Suwappu's quote → simulation → managed-execution lifecycle.
+The [Suwappu DCA Bot](https://github.com/0xSoftBoi/suwappu-dca-bot) is an outcome-safe v2 reference for fixed-dollar recurring purchases.
 
-## Preview is the scheduler default
+Its core invariant is stronger than “cron calls swap”: **one configured schedule slot may create at most one durable economic action.**
+
+## Preview is the default
+
+Plans use explicit IDs, USDC source accounting, an IANA timezone, a five-field cron schedule, and a per-plan gas ceiling. The example rejects duplicate/unstable IDs, non-USDC sources, sub-hour cadences, invalid timezones, malformed/expiring quotes, and plans above the independent client cap.
 
 ~~~bash
+bun src/index.ts status
 bun src/index.ts start
 ~~~
 
-Scheduled triggers request and record quotes but do not submit transactions.
+Scheduled preview obtains the real route but never simulates/submits.
 
-A plan keeps strategy state separate from execution credentials:
+## Slot identity survives DST and restart
 
-~~~json
-{
-  "id": "daily-eth",
-  "name": "Daily ETH",
-  "fromToken": "USDC",
-  "toToken": "ETH",
-  "amount": 50,
-  "chain": "base",
-  "schedule": "0 9 * * *",
-  "timezone": "America/New_York"
-}
-~~~
+The action key is derived from plan ID + local wall-clock schedule minute. A repeated daylight-saving fallback hour therefore resolves to the same economic-action key instead of silently buying twice.
 
-`amount` means **source-token units**. A common dollar-cost-averaging plan uses a dollar stablecoin as its source token, but the scheduler does not silently reinterpret units as USD.
-
-## Scheduling rules worth copying
-
-- use unique plan IDs;
-- use an explicit IANA timezone when wall-clock intent matters;
-- reject unsafe/accidental high-frequency schedules in the example layer;
-- skip an overlapping run when the same plan is still executing;
-- record preview, submitted, and failed outcomes separately.
+The scheduler does not automatically “catch up” all slots missed while offline. Backfill is an explicit product policy because an automatic backlog can turn downtime into a burst of financial actions.
 
 ## Managed mode
 
-Live runs require `--execute`, `SUWAPPU_ALLOW_MANAGED_EXECUTION=1`, and a wallet address. Each trigger gets a fresh wallet-bound quote, simulates it, fails closed unless `success: true`, then submits through managed execution.
+Live mode requires both --execute and SUWAPPU_ALLOW_MANAGED_EXECUTION=1 plus the managed wallet address.
 
-~~~bash
-export SUWAPPU_WALLET_ADDRESS=0x...
-export SUWAPPU_ALLOW_MANAGED_EXECUTION=1
-bun src/index.ts start --execute
-~~~
+For a new action the v2 path persists terms first, obtains a fresh wallet-bound quote, enforces gas/TTL and client amount caps, requires simulation would_execute = true, persists submitting state, sends one durable idempotency key, and reconciles the swap ID/final amounts.
 
-Use managed swap status/history when a submission is accepted but its transaction hash is not available yet; “hash pending” is not permission to submit the plan again.
+<Warning>
+If submission is outcome-unknown, that old action owns the plan. A later schedule slot recovers/reconciles it and skips the new installment rather than turning ambiguity into a duplicate purchase.
+</Warning>
+
+State uses one-writer locking, private permissions, atomic replacement, and fail-closed parsing. Horizontal scale requires transactional shared state with uniqueness around tenant + plan + schedule-slot; a local file lock is intentionally only a single-node contract.
+
+## What to sell
+
+The recurring customer job is operational: schedules, spend/gas policies, pause controls, delivery/history, approvals, multi-wallet teams, and audit/reconciliation. The repo does not choose assets or promise that DCA outperforms another allocation.
+
+<Card title="Production-readiness loop" href="/guides/production-readiness" icon="shield">
+  Apply the authority and unknown-outcome gates before running any schedule unattended.
+</Card>

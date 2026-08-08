@@ -1,0 +1,138 @@
+---
+title: "Ship a Suwappu product"
+description: "A measurable loop for taking a Suwappu example from useful primitive to production-ready product"
+---
+
+“Enterprise-ready” is an **exit condition**, not a README adjective. Start with the smallest Suwappu primitive that does one customer job well, prove its economic and authority boundaries, then keep looping until every production gate has evidence.
+
+<Info>
+A repo can be production-ready without moving funds. Monitoring, alerting, research, approval, and workflow products often have a smaller blast radius and a clearer path to recurring revenue than an execution bot.
+</Info>
+
+## The loop
+
+```mermaid actions={false}
+flowchart TD
+  A["1. Customer job"] --> B["2. Evidence + economics"]
+  B --> C["3. Authority + cost"]
+  C --> D["4. Failure + durable state"]
+  D --> E["5. Ops + security"]
+  E --> F["6. CI + release evidence"]
+  F -->|pass| G["Ship + measure value"]
+  G -->|next evidence| A
+```
+
+<Steps>
+<Step title="Pick one customer job">
+Write one sentence: who has the problem, what repeated decision/workflow hurts, and what this product returns. Name what the product deliberately does not do.
+</Step>
+<Step title="Make the evidence trustworthy">
+Use executable quotes or source data appropriate to the claim, keep units explicit, validate malformed/missing inputs, and make output machine-readable where an operator needs it.
+</Step>
+<Step title="Bound authority and cost">
+Choose read-only, unsigned self-custody preparation, or managed execution deliberately. Bound request volume, concurrency, model calls, and any money-moving intent.
+</Step>
+<Step title="Make failure boring">
+Define deadlines, retries, idempotency, unknown-outcome behavior, durable state, single-writer/concurrency rules, degraded coverage, and recovery before unattended operation.
+</Step>
+<Step title="Prove operations and release">
+Add an incident runbook, security reporting, least-privilege secrets, dependency automation, type/test/build gates, dependency audit, container/package verification, CodeQL, and a changelog.
+</Step>
+<Step title="Measure real product value">
+Track activation, retained workflows, alert precision/acknowledgement, API and delivery cost, support burden, and contribution margin. Feed the observed failure/noise/cost back into the next pass.
+</Step>
+</Steps>
+
+A repo exits the loop only when the evidence for every applicable gate is in source control and CI. A failure re-enters the loop at the gate that produced it.
+
+## Six exit gates
+
+| Gate | Evidence to require | Do not pass when |
+| --- | --- | --- |
+| Product | narrow customer job, default behavior, explicit non-goals, five-minute start | the README sells a vague “agent” instead of a repeated job |
+| Economic correctness | units, freshness, fees/assumptions, machine-readable evidence, realistic limitations | a screen/quote is presented as realized P&L |
+| Authority | read/prepare/execute class, deterministic opt-in, least privilege, server-side policy where applicable | a prompt or model statement can grant money-moving authority |
+| Failure/state | deadlines, bounded retry, idempotency/reconciliation, concurrency, durable state, degraded-state semantics | timeout means “try the trade again” or corruption resets silently |
+| Operations/security | runbook, secrets, logs, dependency policy, container/runtime boundary, SLO/incident order | unattended operation has no cost, recovery, or credential story |
+| Release | locked dependencies, type/test/build, audit, CodeQL, distributable/container check, changelog | “works on my laptop” is the only evidence |
+
+<Warning>
+Any change that crosses from read-only or unsigned preparation into managed execution is a **new authority class**. Re-run the entire loop. Do not inherit the old repo's safety claim.
+</Warning>
+
+## Keep three ledgers separate
+
+For paid products, do not mix product economics with customer strategy outcomes.
+
+~~~text
+builder contribution margin
+  = subscription + usage revenue
+  - Suwappu usage
+  - model inference
+  - delivery + storage + compute
+  - payment fees
+  - attributable support/operations
+
+customer strategy P&L
+  = realized proceeds
+  - actual fills/cost basis
+  - realized venue/protocol fees
+  - realized gas/bridge/funding costs
+~~~
+
+A quoted spread, APY, liquidation buffer, prediction-market price, or simulated swap is evidence for a customer workflow. It is not builder revenue and it is not a guaranteed customer return.
+
+## Authority classes
+
+| Class | Typical Suwappu use | Product examples | Minimum control |
+| --- | --- | --- | --- |
+| Read-only | markets, prices, portfolio, quotes, monitoring | arb, lending, prediction, perps-risk, MCP advisor | input validation + budgets + durable evidence |
+| Unsigned self-custody | transaction preparation for the caller to review/sign | MCP historical execute_swap / REST preparation | typed intent + fresh quote + simulation + wallet-side approval |
+| Managed execution | authenticated server-side submission | trading bot, DCA, portfolio rebalance | explicit local gate + wallet policy + idempotency/reconciliation + money-path limits |
+
+A model never promotes itself between these classes. Application state does.
+
+## What a sellable v1 looks like
+
+You do not need SSO and a sales team before charging. The smallest useful commercial loop is usually:
+
+1. one repeated customer job;
+2. one evidence-bearing output;
+3. saved state or delivery so value repeats without manual work;
+4. a plan/quota that maps to the expensive resource;
+5. instrumentation for first value, repeat value, churn/noise, and variable cost.
+
+For monitors, common paid layers are more saved rules, higher justified cadence, longer history, multiple destinations, teams/acknowledgements, API/webhook access, and audit exports. For execution products, charge for the workflow/value you operate rather than claiming the customer's trading return.
+
+## Reference products
+
+| Repo | Narrow product thesis | Default authority | Commercial layer |
+| --- | --- | --- | --- |
+| [Arb scanner](/examples/arb-scanner) | quote-qualified cross-chain opportunity monitor | read-only | saved monitors, history, delivery, team review |
+| [Portfolio rebalancer](/examples/portfolio-rebalancer) | drift monitor + explicit rebalance workflow | preview | policy/approval workspace, managed automation |
+| [DCA bot](/examples/dca-bot) | recurring intent scheduler with one-economic-action semantics | preview | schedules, controls, reporting, managed automation |
+| [Trading bot](/examples/trading-bot) | bounded price-trigger workflow | preview | managed rule automation + execution history |
+| [Prediction monitor](/examples/prediction-bot) | market evidence + durable alerting | read-only | watchlists, alerts, research workspace |
+| [Perps risk monitor](/examples/perps-risk-monitor) | liquidation-distance state/transition monitor | read-only | multi-wallet alerts, teams, API, audit history |
+| [Lending monitor](/examples/lending-monitor) | APY/utilization snapshot and change evidence | read-only | saved thresholds, shared polling, alert delivery |
+| [MCP advisor](/examples/mcp-advisor) | deterministic portfolio evidence through a local tool allowlist | read-only | scheduled reports, workspace, approval handoff |
+| [Natural-language CLI](/examples/natural-language-cli) | A2A conversational quote/discovery front door | quote/discovery | team inbox, task ledger, workflow handoff |
+
+Framework adapters such as [LangChain](/examples/langchain) and [CrewAI](/examples/crewai) should meet a **package/integration** gate instead: narrow tool authority, versioned API, install/build/tests, protocol failure handling, security policy, changelog, and an operations guide for the host application. They do not need to pretend they are standalone daemons.
+
+## Release review
+
+Before shipping, answer these with repository evidence:
+
+- What exact customer job is now reliable?
+- What inputs, units, freshness assumptions, and external data make the output true?
+- What is the maximum authority this process has?
+- What is the maximum request/spend/money exposure per operation and per time window?
+- What happens after timeout, partial coverage, duplicate delivery, process crash, or state corruption?
+- Which identifiers reconcile an unknown outcome?
+- Which SLOs describe service health instead of market performance?
+- What does one retained customer cost to serve?
+- Which CI checks prove the distributable, not just source files?
+- Which docs page matches the exact version a builder can install today?
+
+If an answer is “we assume,” that gate is still open.

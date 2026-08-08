@@ -13,10 +13,10 @@ These repositories are deliberately opinionated examples. Start with the smalles
 | [Prediction explorer](/examples/prediction-bot) | Books, prices, trades, positions, orders as data | Read-only |
 | [Portfolio rebalancer](/examples/portfolio-rebalancer) | USD drift → token units → simulate → submit | Preview |
 | [Arbitrage scanner](/examples/arb-scanner) | Gross cross-chain spread detection | Read-only |
-| [Trading bot](/guides/building-a-trading-bot) | Price target → wallet quote → simulate → submit | Preview |
+| [Trading bot](/examples/trading-bot) | Price target → wallet quote → simulate → submit | Preview |
 | [DCA scheduler](/examples/dca-bot) | Cron/timezone/overlap-safe recurring plans | Preview |
-| [Perps explorer](/guides/perps-trading) | Markets, leverage-aware quotes, positions | Read-only |
-| [Lending explorer](/guides/lending-markets) | Market ranking and explicit metric units | Read-only |
+| [Perps risk monitor](/examples/perps-risk-monitor) | Markets, leverage-aware quotes, positions | Read-only |
+| [Lending monitor](/examples/lending-monitor) | Market ranking and explicit metric units | Read-only |
 | [MCP advisor](/examples/mcp-advisor) | MCP handshake, discovery, local allowlist | Read-only |
 | [Natural-language CLI](/examples/natural-language-cli) | A2A 0.3 wire contract and task polling | Quote/discovery only |
 
@@ -29,11 +29,14 @@ These repositories are deliberately opinionated examples. Start with the smalles
   <Card title="Direct MCP client" href="/examples/mcp-advisor" icon="plug">
     Learn the handshake, session, discovery, result, and policy contract.
   </Card>
-  <Card title="Money-moving automation" href="/guides/building-a-trading-bot" icon="shield">
+  <Card title="Money-moving automation" href="/examples/trading-bot" icon="shield">
     Copy the preview → wallet-bound quote → simulation → explicit execution pattern.
   </Card>
   <Card title="Conversational agent" href="/examples/natural-language-cli" icon="messages">
     Use A2A for natural-language quotes and discovery without execution authority.
+  </Card>
+  <Card title="Ship to production" href="/guides/production-readiness" icon="shield-check">
+    Apply the same measurable product, authority, failure, operations, and release gates to any example.
   </Card>
 </CardGroup>
 

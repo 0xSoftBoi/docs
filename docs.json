@@ -28,7 +28,8 @@
               "guides/typescript-sdk",
               "guides/python-sdk",
               "guides/a2a",
-              "guides/rest-and-custody"
+              "guides/rest-and-custody",
+              "guides/production-readiness"
             ]
           },
           {
@@ -79,7 +80,10 @@
               "examples/prediction-bot",
               "examples/portfolio-rebalancer",
               "examples/arb-scanner",
-              "examples/dca-bot"
+              "examples/dca-bot",
+              "examples/trading-bot",
+              "examples/lending-monitor",
+              "examples/perps-risk-monitor"
             ]
           }
         ]

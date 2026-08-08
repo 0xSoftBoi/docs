@@ -1,25 +1,23 @@
 ---
 title: "Natural-language A2A CLI"
-description: "Copy a small A2A 0.3 client with Agent Card discovery, bounded task polling, and quote-only semantics"
+description: "Copy an A2A 0.3 quote/discovery front door with bounded task handling and no execution authority"
 ---
 
-The [Natural-language CLI](https://github.com/0xSoftBoi/suwappu-natural-language-cli) is a TypeScript + Python wire-level example for Suwappu A2A 0.3.
+The [Natural-language CLI](https://github.com/0xSoftBoi/suwappu-natural-language-cli) is a TypeScript + Python wire-level reference for Suwappu A2A 0.3.
 
-Its most important rule is simple: natural-language `swap ...` requests return quotes today. The CLI never signs, broadcasts, or calls managed swap execution.
+Its most important rule is simple: natural-language swap requests return quotes today. The CLI never prepares, signs, broadcasts, or submits managed swap execution.
 
 ## Discover first
 
 ~~~bash
-bun run src/cli.ts --card
+bun src/cli.ts --card
 python cli.py --card
 ~~~
 
-This fetches the public Agent Card at `/.well-known/agent.json`.
-
-For scripts:
+For one-shot scripts:
 
 ~~~bash
-bun run src/cli.ts --once "price ETH SOL"
+bun src/cli.ts --once "price ETH SOL"
 python cli.py --once price ETH SOL
 ~~~
 
@@ -27,19 +25,27 @@ python cli.py --once price ETH SOL
 
 The clients:
 
-- send `message/send` with A2A message `kind` and compatible part `type`;
-- use `params.id` for `tasks/get` and `tasks/cancel`;
-- accept response parts carrying `kind`, `type`, or both;
-- parse JSON-RPC errors even when HTTP status is non-2xx;
-- handle immediately completed as well as `submitted` / `working` tasks;
-- bound polling with a timeout;
+- send message/send with an A2A 0.3 message plus current compatibility fields;
+- use params.id for tasks/get and tasks/cancel;
+- accept response parts carrying kind, type, or both;
+- parse JSON-RPC error envelopes even on non-2xx responses;
+- handle immediately-completed and asynchronous submitted/working tasks;
+- bound request and task-polling waits;
 - keep cancellation explicit.
 
-Local `history` is A2A task history, not on-chain or managed swap history.
+The v2 TypeScript transport also bounds each Suwappu HTTP request and avoids echoing raw non-2xx upstream bodies into errors.
 
-## Upgrade to a different surface when needed
+## Unknown outcomes still matter when no money moves
 
-Use [hosted MCP](/guides/mcp) for structured portfolio, simulation, perps, predictions, lending, and transaction preparation. Use [REST/SDK](/guides/rest-and-custody) only when your product intentionally needs an execution capability.
+A tasks/get timeout is a read and can be retried. A message/send timeout is different: the server may have created a task even if the client did not receive its response.
+
+A hosted product should keep a durable application task ledger and reconcile before blindly replaying the same customer intent. Local interactive history is convenience state, not an audit log.
+
+## Turn the front door into a product
+
+The authority can stay read-only while the commercial layer grows: saved conversations/artifacts, team inbox + assignments, scheduled read workflows with budgets, evidence history, and an explicit typed approval handoff into a separate SDK/REST workflow.
+
+Do not infer transaction approval from free text. Normalize intent, record approval in deterministic application state, then enter a separately authorized money path.
 
 <Card title="A2A protocol guide" href="/guides/a2a" icon="messages">
   See the current message shape and advertised Suwappu capabilities.

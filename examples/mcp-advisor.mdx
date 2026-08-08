@@ -1,23 +1,17 @@
 ---
 title: "MCP portfolio advisor"
-description: "Copy a small MCP client with discovery, session handling, structured results, and a local allowlist"
+description: "Copy a dual-era MCP client with a local read-only allowlist, bounded transport, and evidence-first product boundary"
 ---
 
-The [Suwappu MCP Advisor](https://github.com/0xSoftBoi/suwappu-mcp-advisor) is the best low-level MCP reference when you want to see the protocol plumbing instead of hiding it behind a framework.
+The [Suwappu MCP Advisor](https://github.com/0xSoftBoi/suwappu-mcp-advisor) is the low-level reference for builders who want to see Suwappu's MCP trust boundary instead of hiding it behind a framework.
 
-It implements the same client behavior in TypeScript and Python:
+## Dual-era transport, one local policy
 
-- MCP `2025-06-18` initialize + `notifications/initialized`;
-- JSON and SSE Streamable HTTP responses;
-- MCP session preservation;
-- tool/resource/prompt discovery;
-- `structuredContent` preference with text fallback;
-- `isError` fail-closed handling;
-- an application-owned allowlist.
+The client prefers stateless MCP 2026-07-28 discovery/self-describing requests and falls back to the 2025-06-18 initialize + notifications/initialized session flow when a legacy server rejects modern discovery.
 
-## Local policy
+It handles JSON/SSE Streamable HTTP results, structuredContent, tool-level isError, and modern resultType. It fails closed on multi-round input_required because this read-only advisor has no reason to auto-fulfil an interactive tool request.
 
-The advisor allows only:
+The local allowlist stays intentionally small:
 
 ~~~text
 get_portfolio
@@ -26,34 +20,29 @@ list_chains
 get_quote
 ~~~
 
-Even `get_quote` runs only when `--quotes` is explicitly requested. It never calls MCP `execute_swap` and never submits REST managed execution.
+Even get_quote runs only after the user passes --quotes. Server discovery answers “what exists?”; the local allowlist answers “what this product may call.”
 
-## Inspect the live server anonymously
+<Warning>
+MCP annotations are hints, not authorization. This advisor never calls execute_swap and never calls managed REST execution.
+</Warning>
+
+## Inspect the server anonymously
 
 ~~~bash
-bun run src/advisor.ts --catalog
-# or
+bun src/advisor.ts --catalog
 python advisor.py --catalog
 ~~~
 
-MCP handshake/discovery is public, so catalog mode does not need a Suwappu API key.
+Catalog discovery needs no API key. Portfolio analysis needs the Suwappu key and authenticated managed-wallet address.
 
-## Pattern to copy
+## Production boundary
 
-~~~text
-discover server capabilities
-        ↓
-intersect with app allowlist
-        ↓
-validate app-owned inputs
-        ↓
-call tool
-        ↓
-check JSON-RPC + isError
-        ↓
-consume structuredContent/text
-~~~
+The v2 product bounds MCP and optional model-provider requests, avoids raw non-2xx body logging, ships a non-root container, and makes CodeQL/dependency/type/test/build checks part of its release gate.
 
-The critical idea is that server discovery answers “what exists?” while your own policy answers “what may this application call?”
+For a paid service, persist deterministic portfolio facts + policy flags before generated prose. Model explanation is a render layer: if inference fails, the evidence remains valid and the deterministic heuristic is a supported degraded mode.
 
-See the [Hosted MCP guide](/guides/mcp) for the complete current catalog and custody boundary.
+The commercial path is scheduled evidence reports → durable state-change monitoring → team workspace/acknowledgements → explicit approval handoff. Execution is a different authority class, not the next tool automatically added to the advisor allowlist.
+
+<Card title="Production-readiness loop" href="/guides/production-readiness" icon="shield">
+  Use the same authority, failure, cost, operations, and release gates around your MCP product.
+</Card>

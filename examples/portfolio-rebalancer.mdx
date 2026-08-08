@@ -1,37 +1,44 @@
 ---
 title: "Portfolio rebalancer"
-description: "Calculate drift in USD, preview an exact rebalance plan, then opt into managed execution"
+description: "Operate a durable treasury-drift monitor and cross into managed rebalancing only through an explicit state machine"
 ---
 
-The [Portfolio Rebalancer](https://github.com/0xSoftBoi/suwappu-portfolio-rebalancer) is a preview-first example for a common money-moving agent pattern.
+The [Portfolio Rebalancer](https://github.com/0xSoftBoi/suwappu-portfolio-rebalancer) is a v2 treasury drift monitor plus an explicitly gated managed-wallet rebalancer.
 
-## Safe lifecycle
+The important boundary is:
 
-~~~bash
-bun src/index.ts check
-bun src/index.ts rebalance
-bun src/index.ts rebalance --execute
+~~~text
+portfolio read → normalized holdings → drift evidence → preview plan
+               → explicit execute → quote → simulate
+               → persist intent → submit → reconcile → final amounts
 ~~~
 
-The first two commands do not submit swaps. Live mode:
+## Monitor before you automate
 
-1. measures portfolio drift in USD;
-2. fetches the source token's USD price;
-3. converts the USD rebalance intent into **source-token units**;
-4. creates a fresh quote;
-5. simulates it for the configured wallet;
-6. submits through managed execution only if simulation succeeds.
+~~~bash
+bun src/index.ts check --json --record
+bun src/index.ts check --json --record --fail-on-drift
+bun src/index.ts history --json --limit 100
+~~~
 
-<Warning>
-USD intent and quote input units are not interchangeable. A $425 ETH rebalance must not become a request to swap 425 ETH. Keep valuation units and token units explicit in your types and tests.
-</Warning>
+Recorded observations carry a policy fingerprint and one-way wallet reference. The CLI can return exit 2 for a real policy breach while still emitting the evidence, which makes the one-shot command scheduler-friendly.
 
-## Controls to copy
+Unconfigured holdings are policy exceptions, not free sell authorization. A holding is liquidated only when the policy explicitly assigns it a zero target.
 
-- preview is the default;
-- `SUWAPPU_WALLET_ADDRESS` is an address, never a private key;
-- `MAX_REBALANCE_USD` caps aggregate live intent locally;
-- Suwappu wallet policies should enforce the durable server-side limits;
-- simulation failure stops execution.
+## Live execution is a new capability
 
-The repo includes a regression test for the USD-to-source-token conversion because this is exactly the kind of unit bug that can turn a reasonable strategy into an unsafe trade.
+Preview does not move funds. Managed mode converts planned USD value into source-token units, obtains a fresh wallet-bound quote, requires simulation would_execute = true, persists an economic intent + idempotency key **before** submission, and reconciles known swap IDs to terminal final amounts.
+
+If submit timing/network behavior makes the result ambiguous, the unresolved intent blocks a new economic action. The same idempotency key is retained; a known swap ID is polled instead of resubmitted.
+
+The v2 local product also serializes live planning/submission/reconciliation behind one writer lock so two processes cannot make independent plans from the same stale portfolio.
+
+## Product boundary
+
+The reference deliberately uses fixed target weights and a drift threshold. It is not PyPortfolioOpt, a tax-lot engine, or a full portfolio optimizer.
+
+A commercial product can layer team policy, approvals, audit history, scheduled drift reports, policy versions, managed execution controls, and multi-wallet workflows on top. If optimization, transaction-cost modeling, or tax-aware portfolio construction becomes the core problem, use a dedicated quantitative layer and keep this Suwappu execution/reconciliation boundary small.
+
+<Card title="Managed trading lifecycle" href="/guides/building-a-trading-bot" icon="arrow-right-arrow-left">
+  See the same quote, simulation, intent, and reconciliation principles in the narrow trading reference.
+</Card>

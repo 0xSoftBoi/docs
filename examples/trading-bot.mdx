@@ -1,0 +1,54 @@
+---
+title: "Trading bot"
+description: "Copy the v2 signal → executable quote → simulate → idempotent managed-swap lifecycle"
+---
+
+The [Suwappu Trading Bot](https://github.com/0xSoftBoi/suwappu-trading-bot) is a preview-first price-target workflow. Its value is not the strategy; it is the money-path contract around one economic action.
+
+## The two-stage signal
+
+A chain-neutral reference price is only a cheap trigger. When the trigger is interesting, the bot asks for a fresh wallet-aware Suwappu route and qualifies the conservative acquisition price from input USDC + estimated gas divided by minimum quoted output.
+
+That prevents a display price from being mistaken for executable liquidity.
+
+## Managed execution is a separate mode
+
+Preview is the default. Live mode requires both an explicit CLI flag and environment gate, plus the managed wallet address:
+
+~~~bash
+export SUWAPPU_API_KEY=suwappu_sk_...
+export SUWAPPU_WALLET_ADDRESS=0x...
+export SUWAPPU_ALLOW_MANAGED_EXECUTION=1
+
+bun src/cli.ts \
+  --chain base \
+  --from USDC \
+  --to ETH \
+  --amount 25 \
+  --target 2000 \
+  --execute \
+  --max-trades 1
+~~~
+
+The live state machine writes intent before submission, requires simulation would_execute = true, reuses one durable idempotency key, records the known swap ID, and reconciles terminal status separately from the quoted amount.
+
+<Warning>
+An execution timeout is outcome-unknown. The v2 bot does not create a fresh economic action just because an HTTP result was ambiguous.
+</Warning>
+
+## What to copy into a product
+
+- one accounting unit (USDC in this narrow reference) and a local per-action cap;
+- wallet-bound quote freshness plus minimum output and gas accounting;
+- two independent live gates;
+- server-side wallet policy in addition to local limits;
+- durable intent + idempotency before submit;
+- one-writer execution/reconciliation state;
+- final amounts/status stored separately from the quote;
+- one-shot/non-root container defaults and an operations runbook.
+
+For strategy research, backtesting, multi-order lifecycles, or venue-native execution, graduate to a trading framework rather than expanding this reference indefinitely.
+
+<Card title="Production-readiness loop" href="/guides/production-readiness" icon="shield">
+  Apply the same product, authority, failure, operations, and release gates to your fork.
+</Card>

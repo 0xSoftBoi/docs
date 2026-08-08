@@ -57,3 +57,13 @@ For self-custody, use [`prepareSwap` / `POST /v1/agent/swap`](/guides/rest-and-c
 <Warning>
 A polling loop multiplies mistakes. Put limits around number of submissions, consecutive failures, wallet policy, and trade size before you make it long-running.
 </Warning>
+
+## Persist before the money-moving request
+
+The v2 reference writes one economic intent and idempotency key before managed submission. If the execute request times out or becomes ambiguous after write, it records outcome-unknown instead of creating a fresh action. When a swap ID is known, recovery polls that ID; terminal final amounts are stored separately from the quote.
+
+That reconciliation contract is what makes retry behavior safe enough to reason about. “HTTP response missing” is not evidence that no trade happened.
+
+<Card title="Trading bot v2" href="/examples/trading-bot" icon="robot">
+  See the complete one-action state machine, caps, one-writer journal, and deployment contract.
+</Card>

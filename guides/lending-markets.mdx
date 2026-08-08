@@ -8,7 +8,7 @@ The current Suwappu lending builder surface represented by the reference clients
 | Operation | TypeScript SDK | Hosted MCP | Side effect |
 | --- | --- | --- | --- |
 | List markets | `client.lend.markets(chainId)` | `lend_markets` | Read-only |
-| Market detail | `client.lend.market(id)` | `lend_market` | Read-only |
+| Market detail | published 0.4 helper lacks chain scope; use chain-scoped REST in the v2 reference | `lend_market` | Read-only |
 
 The [Suwappu Lending Market Explorer](https://github.com/0xSoftBoi/suwappu-yield-farmer) repository keeps the historical `yield-farmer` name but does not deposit, withdraw, borrow, repay, or move funds.
 
@@ -21,6 +21,12 @@ bun src/cli.ts markets --chain 8453 --sort apy
 bun src/cli.ts markets --chain 8453 --sort utilization
 bun src/cli.ts detail --id <market-id>
 ~~~
+
+## From read to durable monitor
+
+The [Lending Monitor](/examples/lending-monitor) turns these reads into versioned snapshot evidence and deterministic APY/utilization changes. Use it when the customer job is “tell me when this market changed enough to review,” not merely “list markets.”
+
+Keep chain ID attached to every market ID. The current published TypeScript SDK detail helper predates chain-scoped market reads, so the v2 reference calls the public REST detail route with chainId explicitly rather than pretending the package contract is newer than it is.
 
 ## A good research architecture
 

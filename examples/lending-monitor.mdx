@@ -1,0 +1,48 @@
+---
+title: "Lending monitor"
+description: "Turn Suwappu/Morpho lending reads into versioned APY/utilization evidence and scheduler-friendly alerts"
+---
+
+The [Suwappu Lending Monitor](https://github.com/0xSoftBoi/suwappu-yield-farmer) keeps its historical repository name but is deliberately read-only. It does not deposit, borrow, withdraw, repay, sign, or broadcast.
+
+Its product primitive is a stable snapshot + deterministic change contract.
+
+## Observe and compare
+
+~~~bash
+bun src/cli.ts snapshot --chain 8453 > before.json
+# poll later
+bun src/cli.ts snapshot --chain 8453 > after.json
+
+bun src/cli.ts changes \
+  --before before.json \
+  --after after.json \
+  --min-apy-delta 0.5 \
+  --min-utilization-delta 5 \
+  --json \
+  --fail-on-change
+~~~
+
+APY and utilization deltas are percentage points. Added/removed markets are observations from the two result sets, not guaranteed protocol listing events.
+
+The v2 TypeScript command emits the normal evidence and exits 2 when a configured change exists; exit 1 remains an actual command failure. That gives cron/queue workers a clean signal without turning the monitor into an implicit daemon.
+
+## What to sell
+
+A commercial monitor can add:
+
+1. saved chain/market watchlists;
+2. shared upstream polling instead of one API loop per customer;
+3. customer-specific thresholds with hysteresis/deduplication;
+4. email/webhook/Slack-style delivery and acknowledgement state;
+5. longer evidence history, exports, API access, and team controls.
+
+Do not sell “highest APY” as a guaranteed return. Smart-contract, oracle, liquidity, collateral, incentive, and rate-change risk remain outside the snapshot.
+
+## Production rules
+
+Keep chain ID coupled to market ID, keep metric units explicit, persist snapshots atomically, bound network calls, and suppress false removed/recovered transitions when upstream coverage is uncertain. The repository's operations runbook and CI/container gates are the starting point, not a substitute for multi-tenant durable storage.
+
+<Card title="Lending market semantics" href="/guides/lending-markets" icon="chart-line">
+  Read the Suwappu lending surface and unit caveats.
+</Card>

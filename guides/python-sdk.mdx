@@ -51,8 +51,8 @@ simulation = await client.simulate_swap(
     wallet_address="0xYourWallet",
 )
 if not simulation.would_execute:
-    failed = [check.detail for check in simulation.checks if check.status != "pass"]
-    raise RuntimeError(f"Simulation blocked: {'; '.join(failed)}")
+    blocking = [c.detail for c in simulation.checks if c.status == "fail" or c.unverified]
+    raise RuntimeError(f"Simulation blocked: {'; '.join(blocking)}")
 
 prepared = await client.prepare_swap(
     quote_id=quote.quote_id,
@@ -71,10 +71,14 @@ Cross-chain wallet-bound quotes use `from_chain`, `to_chain`, and `wallet_addres
 ## Managed wallet: explicit execution
 
 ~~~python
+import json
+import uuid
+
+# An agent can also hold a Solana wallet, so choose the EVM one for a Base swap.
 wallets = await client.agent.list_wallets()
-if not wallets:
-    raise RuntimeError("Create a managed wallet first")
-wallet = wallets[0]
+wallet = next((w for w in wallets if w.chain_type == "evm"), None)
+if wallet is None:
+    raise RuntimeError("Create a managed EVM wallet first")
 
 quote = await client.get_quote(
     "USDC", "ETH", 100.0, "base", wallet_address=wallet.address
@@ -83,11 +87,35 @@ simulation = await client.simulate_swap(
     quote_id=quote.quote_id, wallet_address=wallet.address
 )
 if not simulation.would_execute:
-    failed = [check.detail for check in simulation.checks if check.status != "pass"]
-    raise RuntimeError(f"Simulation blocked: {'; '.join(failed)}")
+    blocking = [c.detail for c in simulation.checks if c.status == "fail" or c.unverified]
+    raise RuntimeError(f"Simulation blocked: {'; '.join(blocking)}")
 
-result = await client.execute_managed_swap(quote.quote_id)
+# Save the key and terms before sending. "x" fails while an earlier swap is unresolved.
+idempotency_key = str(uuid.uuid4())
+with open("pending-swap.json", "x") as pending:
+    json.dump(
+        {"key": idempotency_key, "from": "USDC", "to": "ETH", "amount": 100.0, "chain": "base"},
+        pending,
+    )
+
+try:
+    result = await client.execute_managed_swap(
+        quote.quote_id, idempotency_key=idempotency_key
+    )
+    print(result.swap_id, result.status)
+except Exception as error:
+    # Not proof that nothing was sent. Keep pending-swap.json until you know.
+    raise RuntimeError("Swap not confirmed: read the error before any retry") from error
 ~~~
+
+<Warning>
+**An error here does not mean that the swap failed.** A `400` whose body has no `success` field, a `408`, most `5xx` responses, a timeout and a dropped connection all leave the outcome unknown: the swap may already be on chain. The first one looks like an ordinary refusal, `400 [VALIDATION_ERROR]`, so check `error.body`. Never answer one with a new key. Check history first, then retry only with the same terms and the same key. See [what each response means](/guides/rest-and-custody#when-execute-does-not-return-a-swap).
+</Warning>
+
+- **Approval needed.** A `202` raises `Malformed swap response ... missing 'swap_id'`, and nothing has been sent. The error does not include the `approval_id`, so if your organization can require approvals, [call execute over REST](/guides/rest-and-custody#when-approval-is-needed).
+- **Status `unknown`.** Stop and have a person check the wallet. Do not treat it as failed.
+- **Clearing the saved swap.** Remove `pending-swap.json` only when the swap is `completed`, was definitely refused, or is `failed` or `cancelled` with no transaction hash.
+- **History.** In source `0.3.0`, `list_swaps()` fails as soon as there is a swap to list, because it expects `id` and the API sends `swap_id`. Call `GET /v1/agent/swaps` directly.
 
 `execute_managed_swap()` is the explicit managed-wallet path. `execute_swap()` remains a backwards-compatible managed alias.
 

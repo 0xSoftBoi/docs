@@ -62,7 +62,7 @@ A polling loop multiplies mistakes. Put limits around number of submissions, con
 
 The v2 reference writes one economic intent and idempotency key before managed submission. If the execute request times out or becomes ambiguous after write, it records outcome-unknown instead of creating a fresh action. When a swap ID is known, recovery polls that ID; terminal final amounts are stored separately from the quote.
 
-That reconciliation contract is what makes retry behavior safe enough to reason about. “HTTP response missing” is not evidence that no trade happened.
+That reconciliation contract is what makes retry behavior safe enough to reason about. “HTTP response missing” is not evidence that no trade happened, and neither is a `400` without a `success` field. See [what each execute response means](/guides/rest-and-custody#when-execute-does-not-return-a-swap).
 
 <Card title="Trading bot v2" href="/examples/trading-bot" icon="robot">
   See the complete one-action state machine, caps, one-writer journal, and deployment contract.

@@ -45,8 +45,8 @@ const simulation = await client.simulateSwap({
   walletAddress: "0xYourWallet",
 });
 if (!simulation.wouldExecute) {
-  const failed = simulation.checks.filter((check) => check.status !== "pass");
-  throw new Error(`Simulation blocked: ${failed.map((check) => check.detail).join("; ")}`);
+  const blocking = simulation.checks.filter((check) => check.status === "fail" || check.unverified);
+  throw new Error(`Simulation blocked: ${blocking.map((check) => check.detail).join("; ")}`);
 }
 
 const prepared = await client.prepareSwap({
@@ -64,33 +64,49 @@ Check `wouldExecute`, not `success`. `success` only says that the simulation ran
 ## Managed wallet: explicit execution
 
 ~~~ts
-const [wallet] = await client.agent.listWallets();
-if (!wallet) throw new Error("Create a managed wallet first");
+import { writeFileSync } from "node:fs";
 
-const quote = await client.getQuote({
-  from: "USDC",
-  to: "ETH",
-  chain: "base",
-  amount: "100",
-  walletAddress: wallet.address,
-});
+// An agent can also hold a Solana wallet, so choose the EVM one for a Base swap.
+const wallets = await client.agent.listWallets();
+const wallet = wallets.find((candidate) => candidate.chain_type === "evm");
+if (!wallet) throw new Error("Create a managed EVM wallet first");
+
+const terms = { from: "USDC", to: "ETH", chain: "base", amount: "100" };
+const quote = await client.getQuote({ ...terms, walletAddress: wallet.address });
 
 const simulation = await client.simulateSwap({
   quoteId: quote.id,
   walletAddress: wallet.address,
 });
 if (!simulation.wouldExecute) {
-  const failed = simulation.checks.filter((check) => check.status !== "pass");
-  throw new Error(`Simulation blocked: ${failed.map((check) => check.detail).join("; ")}`);
+  const blocking = simulation.checks.filter((check) => check.status === "fail" || check.unverified);
+  throw new Error(`Simulation blocked: ${blocking.map((check) => check.detail).join("; ")}`);
 }
 
-const execution = await client.executeManagedSwap(quote);
-console.log(execution.swapId, execution.status);
+// Save the key and terms before sending. "wx" fails while an earlier swap is unresolved.
+const idempotencyKey = crypto.randomUUID();
+writeFileSync("pending-swap.json", JSON.stringify({ idempotencyKey, ...terms }), { flag: "wx" });
+
+try {
+  const execution = await client.executeManagedSwap(quote, { idempotencyKey });
+  console.log(execution.swapId, execution.status);
+} catch (error) {
+  // Not proof that nothing was sent. Keep pending-swap.json until you know.
+  throw new Error("Swap not confirmed: read the error before any retry", { cause: error });
+}
 ~~~
+
+<Warning>
+**An error here does not mean that the swap failed.** A `400` whose body has no `success` field, a `408`, most `5xx` responses, a timeout and a dropped connection all leave the outcome unknown: the swap may already be on chain. Never answer one with a new key. Check history first, then retry only with the same terms and the same key. See [what each response means](/guides/rest-and-custody#when-execute-does-not-return-a-swap).
+</Warning>
+
+- **Approval needed.** A `202` also throws, as `Malformed swap response` with status 200. Its `error.body` holds an `approval_id`, and nothing has been sent. The SDK cannot submit an approved swap, so [finish it over REST](/guides/rest-and-custody#when-approval-is-needed).
+- **Status `unknown`.** Stop and have a person check the wallet. Do not treat it as failed.
+- **Clearing the saved swap.** Remove `pending-swap.json` only when the swap is `completed`, was definitely refused, or is `failed` or `cancelled` with no transaction hash.
 
 `executeManagedSwap()` calls `POST /v1/agent/swap/execute`. Legacy `swap()` and `executeSwap()` remain managed-execution aliases; new code should use the explicit method name.
 
-Managed status/history is available with `getSwapStatus()` and `listSwaps()`.
+Managed status is available with `getSwapStatus()`. In source `0.6.0`, `listSwaps()` leaves `id` empty because the API names that field `swap_id`; call `GET /v1/agent/swaps` directly when you need the swap ID.
 
 <Card title="SDK source and full API" icon="github" href="https://github.com/0xSoftBoi/suwappubot/tree/main/packages/sdk">
   Read the package source, namespaces, types, and release status.

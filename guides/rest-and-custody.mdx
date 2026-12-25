@@ -56,6 +56,34 @@ For self-custody, send `quote_id` and `wallet_address` to `POST /v1/agent/swap`.
 
 For managed custody, `POST /v1/agent/swap/execute` consumes the quote through the authenticated agent's managed-wallet pipeline. Make that capability an explicit application and user opt-in.
 
+Send an `Idempotency-Key` header (1 to 64 characters from `A-Za-z0-9_.:-`) with every execute call, and save it with the trade terms before you send. It ties retries to the agent, chains, tokens and source amount, not to `quote_id`. Without the header the key comes from `quote_id`, so getting a new quote and retrying can trade twice.
+
+### When execute does not return a swap
+
+| Response | Was a swap sent? | What to do |
+| --- | --- | --- |
+| `200` with `success: true` | Accepted | Poll `/v1/agent/swap/status/:swapId`. If the status is `unknown`, stop and ask a person |
+| `202` with `approval_id` | No | Wait for approval, below |
+| `400` with `success: false`, or `401`, `402`, `403`, `422`, `429` | No | Read the error and fix the cause |
+| `503` with `POLICY_CHECK_UNAVAILABLE` or `UPSTREAM_ERROR` | No, though a token approval may have been | Retry after `Retry-After`, same key |
+| `409`, or a `400` saying the approval is `consumed` | Maybe, by an earlier or parallel request | Check history |
+| **`400` without a `success` field** | **Unknown** | Reconcile, below |
+| `408`, any other `5xx`, a timeout, a dropped connection, an unreadable body | **Unknown** | Reconcile, below |
+
+Each row describes that one request. A clear refusal of a retry says nothing about an earlier attempt that was unclear.
+
+To reconcile an unknown outcome:
+
+1. Look for the swap in `GET /v1/agent/swaps`, matching tokens, amount and time. A swap that is not listed yet is not proof that nothing was sent.
+2. To retry, request a new quote for **identical** chains, tokens and amount, and send it with the **same** key. If the first attempt went through, the API returns that swap instead of sending another.
+3. If the status is `unknown`, or `failed` with a `tx_hash`, funds may have moved. Stop and have a person check the wallet.
+
+Changing any of those terms makes it a new trade, even with the same key.
+
+### When approval is needed
+
+A `202` means that your organization's policy wants a person to approve the swap first. Save the `approval_id`, poll `GET /v1/agent/approvals/:id`, and only when its status is `approved` post `{"approval_id": "..."}` to `/v1/agent/swap/execute` with the same `Idempotency-Key`. The API gets a fresh quote itself. An approval is used up by that attempt even if the swap then fails or the response is lost, so a retry may need a new one.
+
 <Note>
 Managed status/history only describes managed swap records. A transaction prepared through MCP or `POST /v1/agent/swap` is not automatically a managed swap record.
 </Note>
@@ -65,5 +93,6 @@ Managed status/history only describes managed swap records. A transaction prepar
 - bind the quote and simulation to the wallet you will actually use;
 - fail closed unless simulation returns `would_execute: true`;
 - enforce trade limits in deterministic application code;
+- save one idempotency key per trade before sending it, and never replace it after an unclear answer;
 - keep self-custody signing code separate from managed execution code;
 - treat model output as input to policy, never as authorization.

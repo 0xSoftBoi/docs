@@ -10,17 +10,9 @@ description: "Design document for the proposed SUWP Seasons program. The token i
   offer or a promise of value.
 </Warning>
 
-<Note>
-  This page mirrors Suwappu's committed economic design for the Seasons program.
-  The constants in [The committed constants](#the-committed-constants) are a
-  **monetary constitution** — pre-committed and changed only by a deliberate,
-  announced governance act, never silently. The credibility of the issuance rule
-  is itself part of the token's value.
-</Note>
-
 ## What the program is, economically
 
-Points earned in a season convert **pro-rata** to a fixed per-season token pool:
+Under the proposal, points earned in a season would convert **pro-rata** to a fixed per-season token pool:
 
 ```
 user_tokens_k = Pool_k · (user_points_k / total_points_k)
@@ -55,8 +47,7 @@ Sybil-splitting is economically neutral rather than something that needs to be p
 
 A single season's pool has no within-season inflation — it's a fixed pie split into
 shares. The inflation question is *across* seasons: a sequence of pools dilutes
-circulating supply. Suwappu controls this with a **pre-committed, finite geometric
-(disinflationary) schedule** — the same shape as Bitcoin's halving or Curve's emission
+circulating supply. The proposal is a **finite geometric (disinflationary) schedule** — the same shape as Bitcoin's halving or Curve's emission
 decay:
 
 ```
@@ -66,17 +57,17 @@ Pool_k = A · (1 − δ) / (1 − δ^N) · δ^(k−1)        k = 1..N
 Each season's pool is `δ` of the prior season's, so season-over-season inflation
 declines monotonically toward zero.
 
-**Revenue cap.** At settlement, emission is capped against realized protocol revenue so
-supply growth can't outrun demand growth:
+**Revenue cap (not implemented).** Settlement today records fee revenue but does not reduce the
+pool. The proposal is to cap emission against realized protocol revenue:
 
 ```
 effective_Pool_k = min( Pool_k, γ · realized_fee_revenue_k / token_price )
 ```
 
-**Vesting.** Claimed tokens are 40% liquid at claim, 60% linear over the following two
-seasons, which suppresses sell-through pressure right after each season closes.
+**Vesting (not implemented).** The proposal is 40% liquid at claim and 60% linear over the
+following two seasons.
 
-## The committed constants
+## Proposed constants
 
 | Parameter | Value | Rationale |
 |---|---|---|
@@ -84,14 +75,14 @@ seasons, which suppresses sell-through pressure right after each season closes.
 | Program allocation `A` | **30%** = 300,000,000 SUWP | between HYPE (31%) and the Jito/ARB/OP 10–19% band |
 | Seasons `N` | **8** | multi-season cadence smooths sell pressure |
 | Decay `δ` | **0.75** (−25%/season) | between Bitcoin's −50% and Curve's −16% |
-| Revenue multiple `γ` | **2.0** | self-throttle in weak seasons |
+| Revenue multiple `γ` | **2.0** | self-throttle in weak seasons; not implemented |
 | Points per fee $ | **100** | fee-denominated earning |
-| Vesting | 40% at claim, 60% over 2 seasons | suppress sell-through |
+| Vesting | 40% at claim, 60% over 2 seasons | suppress sell-through; not implemented |
 
-### The 8-season schedule
+### Proposed 8-season schedule
 
 Seasons are weather-named and each one is a full company fiscal quarter, so the
-disinflationary emission lands on the same cadence as quarterly token reports. The
+disinflationary emission would land on the same cadence as quarterly token reports. The
 fiscal year starts at the summer launch (Q1 FY26); 8 seasons span 2 fiscal years.
 
 | Season | Fiscal Q | Window | Pool | % of supply | Cumulative | Inflation |
@@ -109,9 +100,9 @@ Total: 300,000,000 SUWP (30.0% of supply), disinflating monotonically from 75% d
 
 ## Summary
 
-Suwappu's Seasons points program allocates a fixed per-season token pool pro-rata to
+The proposed Seasons program would allocate a fixed per-season token pool pro-rata to
 points earned. Points are denominated in **fees paid**, not raw volume, so farming the
 program routes value into protocol revenue instead of third-party deadweight loss, and
-neutralizes Sybil-splitting. Across seasons, tokens emit on a pre-committed, finite
-geometric schedule (30% of supply over 8 seasons, −25%/season) that's disinflationary by
-construction, capped against realized revenue, and vested to suppress sell pressure.
+neutralizes Sybil-splitting. Across seasons, tokens would emit on a finite geometric
+schedule (30% of the planned supply over 8 seasons, −25%/season). The supply limit, revenue cap
+and vesting are not enforced by any contract or service today.

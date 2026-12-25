@@ -1,7 +1,14 @@
 ---
 title: "Tokenomics"
-description: "SUWP token: how Seasons points convert to tokens, and the emission schedule across seasons"
+description: "Design document for the proposed SUWP Seasons program. The token is not live."
 ---
+
+<Warning>
+  **SUWP is not live.** The contracts are deployed on the Base Sepolia testnet only, nothing can be
+  claimed, and there is no official token to buy. The current contract has **no supply cap**: the numbers
+  below are a proposed policy that no contract enforces, and they can change. Nothing here is an
+  offer or a promise of value.
+</Warning>
 
 <Note>
   This page mirrors Suwappu's committed economic design for the Seasons program.
@@ -73,7 +80,7 @@ seasons, which suppresses sell-through pressure right after each season closes.
 
 | Parameter | Value | Rationale |
 |---|---|---|
-| Token max supply | 1,000,000,000 SUWP | genesis |
+| Planned token supply | 1,000,000,000 SUWP | genesis; not enforced by the current contract, which has no cap |
 | Program allocation `A` | **30%** = 300,000,000 SUWP | between HYPE (31%) and the Jito/ARB/OP 10–19% band |
 | Seasons `N` | **8** | multi-season cadence smooths sell pressure |
 | Decay `δ` | **0.75** (−25%/season) | between Bitcoin's −50% and Curve's −16% |
@@ -99,11 +106,6 @@ fiscal year starts at the summer launch (Q1 FY26); 8 seasons span 2 fiscal years
 | Spring 2028 | Q4 FY27 | Apr 1 – Jul 1 2028 | 11,125,053 | 1.11% | 300,000,000 | 3.9% |
 
 Total: 300,000,000 SUWP (30.0% of supply), disinflating monotonically from 75% down to 3.9%.
-
-<Note>
-  Suwappu's current season is **Summer 2026** (season 1 of 8, Q1 FY26) — pool
-  83,343,790 SUWP.
-</Note>
 
 ## Summary
 

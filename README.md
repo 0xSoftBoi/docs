@@ -1,6 +1,10 @@
 # Suwappu Docs
 
-Source for [docs.suwappu.bot](https://docs.suwappu.bot): builder documentation for Suwappu's hosted MCP server, TypeScript/Python SDKs, Agent REST API, A2A interface, and example projects.
+> **Use [suwappu.bot/docs](https://suwappu.bot/docs) for current documentation.** It is built from
+> [`gitbook/`](https://github.com/0xSoftBoi/suwappubot/tree/main/gitbook) in the core repository, where CI checks it against the API.
+> This repository was last aligned with the product on 2026-08-08 and may lag it.
+
+Builder documentation for Suwappu's hosted MCP server, TypeScript/Python SDKs, Agent REST API, A2A interface, and example projects.
 
 ## Principles
 

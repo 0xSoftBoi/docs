@@ -42,7 +42,7 @@ When the price condition is met, the bot:
 1. validates a current, positive chain-specific USD price;
 2. creates a fresh quote bound to the intended wallet;
 3. simulates that quote for the same wallet;
-4. requires explicit simulation success;
+4. requires `would_execute: true` from the simulation (`success` alone only means that it ran);
 5. submits the quote to `POST /v1/agent/swap/execute`;
 6. stops after the configured number of submissions (`1` by default).
 

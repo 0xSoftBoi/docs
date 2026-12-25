@@ -48,7 +48,7 @@ Simulation consumes the cached quote and the wallet that will be used:
 }
 ~~~
 
-Post that body to `/v1/agent/swap/simulate`.
+Post that body to `/v1/agent/swap/simulate`, and continue only when the response has `would_execute: true`. `success: true` only means that the simulation ran.
 
 ## Pick one transaction path
 
@@ -63,7 +63,7 @@ Managed status/history only describes managed swap records. A transaction prepar
 ## Builder safety baseline
 
 - bind the quote and simulation to the wallet you will actually use;
-- fail closed when simulation fails or is unavailable;
+- fail closed unless simulation returns `would_execute: true`;
 - enforce trade limits in deterministic application code;
 - keep self-custody signing code separate from managed execution code;
 - treat model output as input to policy, never as authorization.

@@ -50,14 +50,19 @@ simulation = await client.simulate_swap(
     quote_id=quote.quote_id,
     wallet_address="0xYourWallet",
 )
-if not simulation.success:
-    raise RuntimeError(simulation.reason)
+if not simulation.would_execute:
+    failed = [check.detail for check in simulation.checks if check.status != "pass"]
+    raise RuntimeError(f"Simulation blocked: {'; '.join(failed)}")
 
 prepared = await client.prepare_swap(
     quote_id=quote.quote_id,
     wallet_address="0xYourWallet",
 )
 ~~~
+
+<Warning>
+Check `would_execute`, not `success`. `success` only says that the simulation ran, and it is `true` even when a balance, gas or revert check fails.
+</Warning>
 
 `prepare_swap()` returns unsigned transaction data and never signs or broadcasts it.
 
@@ -77,8 +82,9 @@ quote = await client.get_quote(
 simulation = await client.simulate_swap(
     quote_id=quote.quote_id, wallet_address=wallet.address
 )
-if not simulation.success:
-    raise RuntimeError(simulation.reason)
+if not simulation.would_execute:
+    failed = [check.detail for check in simulation.checks if check.status != "pass"]
+    raise RuntimeError(f"Simulation blocked: {'; '.join(failed)}")
 
 result = await client.execute_managed_swap(quote.quote_id)
 ~~~

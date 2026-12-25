@@ -15,15 +15,21 @@ Authenticated calls use:
 Authorization: Bearer $SUWAPPU_API_KEY
 ~~~
 
-The server currently supports MCP protocol versions `2024-11-05`, `2025-03-26`, and `2025-06-18`. Raw clients should initialize, then send `notifications/initialized`.
+The server currently supports MCP protocol version `2026-07-28`, which has no handshake, and the older `2024-11-05`, `2025-03-26`, and `2025-06-18`. Raw clients on the older versions should initialize, then send `notifications/initialized`.
 
 ## Discover the surface
 
-Call `tools/list` at runtime. The current catalog has 22 tools:
+Call `tools/list` at runtime. By default the catalog lists 48 tools: 23 for trading and market data, and 25 `bank_*` tools.
+
+<Warning>
+**Some `bank_*` tools move money.** Unlike `execute_swap`, they act on the agent's Suwappu Bank accounts without a transaction for you to sign. `bank_transfer`, for example, can pay an outside address. Give an agent an explicit allowlist, and leave these tools out unless you mean to grant that power.
+</Warning>
+
 
 | Area | Tools |
 | --- | --- |
-| Core read/quote | `get_quote`, `get_portfolio`, `get_prices`, `list_chains`, `list_tokens`, `get_tempo_tokens`, `browse_mpp_directory` |
+| Core read/quote | `get_quote`, `get_portfolio`, `get_prices`, `list_chains`, `list_tokens`, `get_tempo_tokens` |
+| NEAR Intents helpers | `near_resolve_asset`, `near_convert_amount` |
 | Simulation | `simulate_swap` |
 | Unsigned transaction preparation | `execute_swap` |
 | Predictions | `predict_markets`, `predict_market`, `predict_book`, `predict_price`, `predict_trades` |
@@ -31,6 +37,11 @@ Call `tools/list` at runtime. The current catalog has 22 tools:
 | Lending | `lend_markets`, `lend_market` |
 | Managed swap observability | `get_swap_status`, `get_swap_history` |
 | Wallet policy | `list_wallet_policies` |
+| Bank, **moves money** | `bank_transfer`, `bank_fx_execute`, `bank_earn_deposit`, `bank_earn_withdraw`, `bank_credit_draw`, `bank_credit_repay`, `bank_pay_invoice`, `bank_remit_send`, `bank_agent_pay` |
+| Bank, changes records | `bank_open_account`, `bank_create_invoice`, `bank_agent_register_resource` |
+| Bank, read-only | the other 13 `bank_*` tools |
+
+Bank tools can answer `NOT_CONFIGURED` when a provider they need is not set up. `browse_mpp_directory` is hidden unless the server enables it.
 
 The endpoint also exposes resources and prompts through `resources/list` / `resources/read` and `prompts/list` / `prompts/get`.
 
@@ -38,12 +49,15 @@ The endpoint also exposes resources and prompts through `resources/list` / `reso
 
 MCP lifecycle/discovery is public: `initialize`, `tools/list`, resource discovery/read, prompt discovery/get, and `notifications/initialized`.
 
-Four tool calls are also public:
+These tool calls are also public:
 
 - `list_chains`
 - `list_tokens`
 - `get_tempo_tokens`
-- `browse_mpp_directory`
+- `near_resolve_asset`
+- `near_convert_amount`
+- `get_quote` (anonymous quotes are not saved, so `execute_swap` cannot use them)
+- `get_prices`
 
 Treat every other tool as authenticated unless runtime discovery says otherwise.
 

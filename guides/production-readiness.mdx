@@ -88,7 +88,7 @@ A quoted spread, APY, liquidation buffer, prediction-market price, or simulated 
 | --- | --- | --- | --- |
 | Read-only | markets, prices, portfolio, quotes, monitoring | arb, lending, prediction, perps-risk, MCP advisor | input validation + budgets + durable evidence |
 | Unsigned self-custody | transaction preparation for the caller to review/sign | MCP historical execute_swap / REST preparation | typed intent + fresh quote + simulation + wallet-side approval |
-| Managed execution | authenticated server-side submission | trading bot, DCA, portfolio rebalance | explicit local gate + wallet policy + idempotency/reconciliation + money-path limits |
+| Managed execution | authenticated server-side submission, including the MCP `bank_*` tools that move money | trading bot, DCA, portfolio rebalance | explicit local gate + wallet policy + idempotency/reconciliation + money-path limits |
 
 A model never promotes itself between these classes. Application state does.
 

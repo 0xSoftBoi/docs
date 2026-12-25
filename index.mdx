@@ -31,13 +31,13 @@ Current documentation lives at [suwappu.bot/docs](https://suwappu.bot/docs), whi
 
 | Surface | Best for | Transaction boundary |
 | --- | --- | --- |
-| Hosted MCP | Tool-aware agents, discovery, simulation, markets and lending | `execute_swap` prepares an unsigned transaction |
+| Hosted MCP | Tool-aware agents, discovery, simulation, markets and lending | `execute_swap` prepares an unsigned transaction; some `bank_*` tools move money |
 | TypeScript / Python SDK | Application code | Explicit self-custody preparation vs managed execution |
 | Agent REST | Lowest-level integration | `/swap` prepares; `/swap/execute` is managed execution |
 | A2A 0.3 | Natural-language quotes, prices, and discovery | No A2A execution method today |
 
 <Warning>
-MCP's historical `execute_swap` name does **not** broadcast a transaction. It returns unsigned transaction data for the caller to review and sign. Managed server-side execution is a separate REST/SDK capability.
+MCP's historical `execute_swap` name does **not** broadcast a transaction. It returns unsigned transaction data for the caller to review and sign. Managed swap execution is a separate REST/SDK capability. The server also lists `bank_*` tools, and some of those do move money, so [allowlist the tools](/guides/mcp#discover-the-surface) your agent may call.
 </Warning>
 
 ## Start read-only

@@ -7,7 +7,7 @@ All four surfaces reach Suwappu, but they are not interchangeable. Choose based 
 
 | Interface | Choose it when | Authentication | Execution behavior |
 | --- | --- | --- | --- |
-| Hosted MCP | Your runtime understands MCP or needs tool discovery | Bearer key for protected calls; discovery and four tools are public | `execute_swap` only prepares unsigned transaction data |
+| Hosted MCP | Your runtime understands MCP or needs tool discovery | Bearer key for protected calls; discovery, quotes, prices and a few lookups are public | `execute_swap` only prepares unsigned transaction data, but some `bank_*` tools **move money** from Suwappu Bank accounts |
 | TypeScript SDK | You want typed application code | `SUWAPPU_API_KEY` or explicit key | Source `0.6.0` names prepare vs managed execution explicitly |
 | Python SDK | You are building Python agents/workflows | Bearer key | Source `0.3.0` has the same explicit custody split |
 | Agent REST | You want full control over HTTP | Bearer key | `POST /swap` prepares; `POST /swap/execute` executes via managed wallet |
@@ -15,7 +15,7 @@ All four surfaces reach Suwappu, but they are not interchangeable. Choose based 
 
 ## A practical rule
 
-If an LLM will decide which capability to call, prefer MCP plus an **application-owned allowlist**. Treat MCP annotations as descriptions, not authorization. If your application owns the whole workflow, an SDK or REST often makes the custody boundary easier to review in code.
+If an LLM will decide which capability to call, prefer MCP plus an **application-owned allowlist** that leaves out `bank_*` tools unless you mean to let it move money. Treat MCP annotations as descriptions, not authorization. If your application owns the whole workflow, an SDK or REST often makes the custody boundary easier to review in code.
 
 If your interface is conversational and you only need quotes or discovery, A2A is intentionally narrower.
 
